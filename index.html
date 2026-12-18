@@ -265,6 +265,13 @@ h3 .ic{color:var(--onv)}
 .tg.ev::after{content:"";position:absolute;inset:-12px -6px}
 .evk{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
 .evk .tg{font-size:12px}
+.kd{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--olv)}
+.kd:last-child{border-bottom:0}
+.kd b{flex:none;font-weight:500;font-variant-numeric:tabular-nums}
+.kd span{flex:1;min-width:0}
+.kd i{flex:none;font-style:normal;font-size:13px;color:var(--onv)}
+.kd.pa{opacity:.5}
+.kd.so i{color:var(--er);font-weight:500}
 .rh{padding:10px 0;border-bottom:1px solid var(--olv)}
 .rh:last-child{border-bottom:0}
 .rh b{font-weight:500}
@@ -983,6 +990,7 @@ const GEAR=[
   {id:'rack',lv:3,n:'日創生活 12 夾摺疊曬衣架',d:'可摺疊收納；烘不乾的小件應急晾',p:null,m:'https://www.momoshop.com.tw/TP/TP0000103/goodsDetail/TP00001030000358',q:'摺疊 曬衣架 12夾'},
   {id:'podsbulk',lv:0,n:'ARIEL 大容量袋裝 70–98 顆',d:'一次買足一年份',p:739,m:'https://www.momoshop.com.tw/TP/TP0001308/goodsDetail/TP00013080000264',q:'ARIEL 洗衣球 大容量'}]],
  ['bolt','電器',[
+  {id:'ext',lv:1,n:'延長線',d:'房內插座集中在同一面牆，下方只有兩個；簽約時代管建議自備',p:null,ms:'延長線 過載保護',q:'延長線 過載保護'},
   {id:'fan',lv:1,n:'AXL Global 8 吋無線摺疊伸縮風扇',d:'USB 充電、可摺疊，不用找插座',p:1290,m:'https://www.momoshop.com.tw/TP/TP0000496/goodsDetail/TP00004960000196',q:'無線 摺疊 伸縮 風扇'},
   {id:'roommi',lv:1,n:'Roommi 輕量除濕機',d:'3 kg、每日 750 ml、7 坪內；衣服交給洗衣店烘',p:2480,o:'https://www.tk3c.com/product/211894',on:'燦坤',m:'https://www.momoshop.com.tw/product/8089397',q:'Roommi 除濕機'},
   {id:'vac',lv:2,n:'THOMSON USB 手持無線吸塵器 TM-SAV66DU',d:'Type-C 充電、HEPA；床邊、桌面、地板隨手吸',p:888,m:'https://www.momoshop.com.tw/product/15211795',q:'手持 無線 吸塵器 輕量'},
@@ -1020,17 +1028,26 @@ function paneGear(el){
 }
 const EV=[['site','現場確認','g'],['lease','契約確認','b'],['pub','公開資料','p'],['ad','廣告資訊','y'],['tbc','尚待確認','']];
 const FACTS=[
- {id:'bld',i:'apartment',t:'建物',d:'地上 5 層，一樓店面；結構與完工年份待核實',ev:'tbc'},
- {id:'name',i:'business',t:'社區名稱',d:'詠康居社區，待核實；2016 年看屋紀錄記載詠康居是金富榮建設的電梯別墅案（住家 7 戶、店面 2 戶，自強路與信東路一帶），93 號是否為其中一戶待確認',ev:'tbc',src:'林小銘的札記 2016-05-23，2026-12-18 查詢',u:'https://rich-jackly2013.blogspot.com/2016/05/41-2.html'},
+ {id:'bld',i:'apartment',t:'建物',d:'地上 5 層，一樓店面，整棟同一位屋主；結構與完工年份待核實',ev:'tbc'},
+ {id:'name',i:'business',t:'社區名稱',d:'詠康居社區，簽約時代管以此稱呼，房間在 3 樓 B 房；2016 年看屋紀錄的詠康居是金富榮建設的電梯別墅案（住家 7 戶、店面 2 戶），是否同一建案待確認',ev:'lease',src:'2026-12-18 簽約時代管說明；林小銘的札記 2016-05-23',u:'https://rich-jackly2013.blogspot.com/2016/05/41-2.html'},
  {id:'hoa',i:'groups',t:'管委會',d:'縣府清冊有「詠康居公寓大廈管理委員會」（2016-07-14 核准）與「詠康居社區管理委員會」（2020-08-11 核准）兩筆，哪一筆對應 93 號待確認',ev:'tbc',src:'苗栗縣公寓大廈管理委員會清冊，2026-12-18 調查報告引用，清冊檔案未能開啟核對'},
+ {id:'term',i:'event_note',t:'租期與租金',d:'2026-12-20 至 2027-12-19，最短 1 年；月租 9,200，每月 10 日前匯款給代管公司',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'fee',i:'payments',t:'租金包含',d:'管理費、第四台、網路、水費、公共用電；只付自己房間電錶的電費，兩個月收一次，可併入租金一起匯',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'dep',i:'paid',t:'押金',d:'18,400（兩個月）；未住滿一年提前解約沒收一個月；退租清潔費 1,500 從押金扣',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'exit',i:'calendar_month',t:'續約與退租',d:'約 11 月初詢問續約，一次續一年；退租至少提前一個月通知，住滿一年後退租不再扣押金；退租時搬走私人物品即可',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'rule',i:'warning',t:'使用規範',d:'禁菸、禁寵；不可釘掛、改裝、貼會掉漆的貼紙；不可轉租或登記營業；衛生紙與廚餘不可丟馬桶，堵塞疏通自費約兩三千；鞋子收進鞋櫃，門口最多一兩雙',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'fix',i:'support_agent',t:'代管與維修',d:'閏捷代管，上班 09:00–18:00，颱風天與除夕到初三休；自然耗損屋主修，人為損壞自付；燈泡、電池、遙控器保固 3 個月，之後換燈泡每顆 200；忘帶鑰匙到場開鎖 300，非上班時段 600，自行到公司借鑰匙押 300 可退',ev:'lease',src:'2026-12-18 簽約時代管說明'},
+ {id:'door',i:'home',t:'門禁與停車',d:'大門磁扣感應，房門手動上鎖，鑰匙兩副；機車位 4 格，先到先得',ev:'site',src:'2026-12-18 簽約時代管說明'},
+ {id:'equip',i:'bolt',t:'房內設備',d:'電熱水器；浴室暖風機可暖風、換氣、乾燥、涼風；冰箱結霜時拔電開門自然融化，不可敲；洗衣機水龍頭用完要關；可換自己的蓮蓬頭與窗簾，原物留著，退租時復原',ev:'site',src:'2026-12-18 簽約時代管說明'},
+ {id:'pwr',i:'lightbulb',t:'電源開關',d:'長期外出可關自己房間的總開關；貼有提醒的共用開關不要關，會讓隔壁斷電',ev:'site',src:'2026-12-18 簽約時代管說明'},
  {id:'elev',i:'elevator',t:'電梯',d:'一樓為店面，電梯自二樓起；搬運先走一層樓梯，優先買單人搬得動的輕量裝備',ev:'tbc'},
  {id:'shop',i:'celebration',t:'一樓',d:'百樂門綜藝企業（原名星美綜藝企業，2023-08-02 設立；喜慶綜合服務業、租賃業）；同址另有慧慧衣舍（2011-09-06 設立，服飾零售）；卸貨時段待確認',ev:'pub',src:'經濟部商工登記公示資料，2026-12-18 查詢',u:'https://findbiz.nat.gov.tw/fts/query/QueryBar/queryInit.do'},
  {id:'win',i:'window',t:'窗戶',d:'氣密窗',ev:'tbc'},
- {id:'mgmt',i:'support_agent',t:'管理',d:'閏捷代管，月租 9,200，押金 2 個月，最短租期 1 年；限上班族，不可養寵物，仲介收服務費',ev:'ad'},
- {id:'fee',i:'payments',t:'租金包含',d:'廣告標示含管理費、水費、網路、第四台；電費計價待確認',ev:'ad'},
- {id:'cook',i:'restaurant',t:'開伙',d:'廣告標示不可開伙；電鍋、微波爐、熱水壺的使用規定待向代管確認',ev:'ad'},
- {id:'mail',i:'local_post_office',t:'收件',d:'專人代收信件；包裹建議寄超商或蝦皮店到店',ev:'ad'},
+ {id:'cook',i:'restaurant',t:'開伙',d:'廣告標示不可開伙，簽約時沒有談到；電鍋、微波爐、熱水壺的使用規定待向代管確認',ev:'ad'},
+ {id:'mail',i:'local_post_office',t:'收件',d:'信件可寄到代管公司（竹南大埔），到件用 LINE 通知，上班時間自取；或寄租屋處並註明三樓 B',ev:'lease',src:'2026-12-18 簽約時代管說明'},
  {id:'sched',i:'wb_sunny',t:'作息',d:'06:00–18:00，天黑前回房'}];
+const TODO=[['pic','點交後三天內，把沒拍到的髒汙破損補拍照傳給代管','2026-12-21'],['ext','買延長線'],['acct','把租金匯款帳號設為常用，每月 10 日前匯款'],['meter','向代管要電錶起始度數的照片'],['cook','向代管確認開伙與電鍋、微波爐、熱水壺的規定'],['keep','原本的蓮蓬頭與窗簾若換下來，收好留到退租'],['copy','收好租約第二份與 9,200 定金收據']];
+const KEYD=[['2026-12-18','簽約，交鑰匙'],['2026-12-20','起租'],['2026-12-21','瑕疵補拍照期限'],['2027-03-18','耗材保固到期，約略日期'],['2027-11-01','代管詢問續約，約略日期'],['2027-11-19','不續租的最晚通知日'],['2027-12-19','租約到期']];
 const RHIST=[
  {id:22515794,g:0,r:9200,f:'3F/5F',p:9,n:'不可開伙；2026-12-18 搜尋索引顯示 9,700 元、4F/5F、8 坪，同一則廣告可能換過房間'},
  {id:22215548,g:0,r:11200,f:'5F/5F',p:9,n:'可開伙；標題寫竹南大埔園區，與地址不符，可信度低'},
@@ -1045,25 +1062,29 @@ const LOGT=[
  {k:'fix',i:'build',t:'維修',f:[{k:'what',l:'項目',w:1,ph:'例如：冷氣漏水'},{k:'st',l:'狀態',o:['待處理','處理中','完成']},{k:'done',l:'完成日',d:1}],s:e=>`${e.what||'未填項目'}｜${e.st}${e.done?'｜'+e.done+' 完成':''}`},
  {k:'rate',i:'star',t:'評價',f:[{k:'sc',l:'滿意度',o:['5 很滿意','4','3 普通','2','1 想搬']},{k:'stay',l:'續住意願',o:['續住','觀望','想搬']}],s:e=>`滿意度 ${String(e.sc).slice(0,1)}｜${e.stay}`}];
 const LEASE=[{k:'from',l:'起租日',d:1},{k:'to',l:'到期日',d:1},{k:'dep',l:'押金 元',n:1},{k:'memo',l:'備註',w:1,ph:'續約、退租通知期限等'}];
-const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease'];
+const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease','tf6-todo'];
 const CHECKS=['房內有偵煙器','走廊有滅火器','除了電梯還有逃生樓梯','洗衣機是房內還是公用','可不可以開伙','管理費是否含在 9,200','電費計價方式與每度價格','房間面馬路還是背面','網路速度實測','冷氣、熱水器實際運作','門鎖與大門門禁','押金金額與退還條件','確認房內用餐及熱水壺、微波爐、電鍋的使用規定','確認公共垃圾區、廚餘分類及清運時間','確認適用的垃圾車停靠點及時段','確認有線網路與桌椅配置','確認逃生樓梯可通往戶外且不受店面限制','氣密窗關緊後車聲實測（白天、夜間各一次）','白天實際走一次到上地標定點','樓梯與走廊照明是否充足','房內門口、床邊位置可裝感應燈','詠康居住戶規約中房客要遵守的規定','管委會報修、噪音反映的窗口與公告欄位置'];
 const FIELDS=[{k:'rent',l:'租金',t:'num',v:9200,u:'元'},{k:'kwh',l:'每月用電',t:'range',v:120,min:30,max:400,step:10,u:'度'},{k:'rate',l:'電價',t:'range',v:3.8,min:2.8,max:4.8,step:.1,u:'元/度'},{k:'wash',l:'洗衣次數',t:'range',v:4,min:0,max:12,step:1,u:'次/月'},{k:'washFee',l:'每次洗加烘',t:'num',v:100,u:'元'},{k:'fuel',l:'機車油錢',t:'num',v:300,u:'元/月'},{k:'food',l:'每日餐費',t:'range',v:250,min:100,max:600,step:10,u:'元'},{k:'tel',l:'電信費',t:'num',v:2798,u:'元/月'},{k:'daily',l:'日用品',t:'num',v:800,u:'元/月'},{k:'moto',l:'機車保養攤提',t:'num',v:500,u:'元/月'},{k:'med',l:'醫療與雜支',t:'num',v:500,u:'元/月'},{k:'fun',l:'娛樂與訂閱',t:'num',v:1500,u:'元/月'},{k:'rsv',l:'設備汰換準備金',t:'num',v:1000,u:'元/月'},{k:'inc',l:'月收入，選填',t:'num',v:0,u:'元'}];
 function paneRental(el){
   const cs=store.get('tf-checks',{}),n=()=>CHECKS.filter((_,i)=>cs[i]).length;
   const bs=Object.assign(Object.fromEntries(FIELDS.map(f=>[f.k,f.v])),store.get('tf-budget',{}));
-  el.innerHTML=`<div class="hd"><div><h2>租屋處與簽約</h2><p class="sup">自強路93號｜詠康居社區（名稱待核實）</p></div></div>
-  <div class="acts" style="margin-top:4px">${[['s-fact','房屋資料'],['s-his','出租紀錄'],['s-chk','看房檢查'],['s-bud','每月花費'],['s-log','居住紀錄']].map(([j,t])=>`<button class="btn tonal" data-j="${j}" style="padding:0 18px">${t}</button>`).join('')}</div>
+  const td=store.get('tf6-todo',{});
+  el.innerHTML=`<div class="hd"><div><h2>租屋處與簽約</h2><p class="sup">自強路93號｜詠康居社區 3 樓 B 房</p></div></div>
+  <div class="acts" style="margin-top:4px">${[['s-todo','入住待辦'],['s-fact','房屋資料'],['s-his','出租紀錄'],['s-chk','看房檢查'],['s-bud','每月花費'],['s-log','居住紀錄']].map(([j,t])=>`<button class="btn tonal" data-j="${j}" style="padding:0 18px">${t}</button>`).join('')}</div>
+  <h3 id="s-todo">${ic('flag')}入住待辦<span class="sup" id="tc" style="margin-left:auto"></span></h3>${TODO.map(([k,t,d])=>`<label class="ck row td${td[k]?' dn':''}"><input class="cb" type="checkbox" data-td="${k}"${td[k]?' checked':''}><span>${t}${d?`，${d.slice(5).replace('-','/')} 前`:''}</span></label>`).join('')}
   <h3 id="s-fact">${ic('info')}房屋資料</h3><p class="note" style="margin-top:0">點標籤可以改成你實際確認的程度</p><div id="fx"></div>
   <h3 id="s-his">${ic('history')}出租紀錄</h3>${[0,1].map(g=>`<div class="sec">${g?'相近物件，門牌未公開':'廣告標示自強路93號'}</div>`+RHIST.filter(h=>h.g===g).map(h=>`<div class="rh"><b>${h.r?money(h.r):'租金待核'}</b><span class="sup">｜${h.f}｜${h.p} 坪</span><span class="tg${g?'':' y'}">${g?'尚待確認':'廣告資訊'}</span><span class="sup" style="display:block">${h.n}</span><a href="https://rent.591.com.tw/${h.id}" target="_blank" rel="noopener">${ic('open_in_new')}591 編號 ${h.id}</a></div>`).join('')).join('')}<p class="note">來源：2026-12-18 調查報告彙整的 591 廣告；租金是開價，591 頁面未能開啟核對，相近物件不一定同棟</p>
   <h3 id="s-chk">${ic('checklist')}看房與簽約檢查<span class="sup" id="cc" style="margin-left:auto">${n()} / ${CHECKS.length}</span></h3><div class="pg"><i id="cb" style="width:${n()/CHECKS.length*100}%"></i></div>
   ${CHECKS.map((c,i)=>`<label class="ck row${cs[i]?' dn':''}"><input class="cb" type="checkbox" id="c-${i}" data-i="${i}"${cs[i]?' checked':''}><span>${c}</span></label>`).join('')}
   <h3 id="s-bud">${ic('payments')}每月花費試算</h3><div class="tot"><span>每月預估支出</span><strong id="bt"></strong><span id="bl"></span></div>
-  ${FIELDS.map(f=>`<div class="fd"><label for="f-${f.k}">${f.l}<span id="lb-${f.k}"></span></label>${f.t==='range'?`<input id="f-${f.k}" type="range" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${bs[f.k]}">`:`<input id="f-${f.k}" type="number" inputmode="numeric" data-k="${f.k}" value="${bs[f.k]}"><span class="sup">${f.u}</span>`}</div>`).join('')}<p class="note">電價 3.8 元/度是試算值，實際計價待確認；電信費以下為估算，可自行調整</p>
+  ${FIELDS.map(f=>`<div class="fd"><label for="f-${f.k}">${f.l}<span id="lb-${f.k}"></span></label>${f.t==='range'?`<input id="f-${f.k}" type="range" data-k="${f.k}" min="${f.min}" max="${f.max}" step="${f.step}" value="${bs[f.k]}">`:`<input id="f-${f.k}" type="number" inputmode="numeric" data-k="${f.k}" value="${bs[f.k]}"><span class="sup">${f.u}</span>`}</div>`).join('')}<p class="note">電費照自己房間的電錶，兩個月收一次；每度 3.8 元是試算值，單價待確認；電信費以下為估算，可自行調整</p>
   <h3 id="s-log">${ic('folder')}居住紀錄</h3><p class="note" style="margin-top:0">紀錄只存在這台裝置的瀏覽器，不會上傳</p><div id="lgx"></div>
   <h3>${ic('event_note')}租約</h3><div id="lsx"></div>
   <div class="lk" style="margin-top:14px"><a href="#" id="bk-out" role="button">${ic('download')}匯出備份</a><a href="#" id="bk-in" role="button">${ic('upload')}匯入備份</a><input type="file" id="bk-f" accept="application/json,.json" hidden></div><div class="bkx" id="bk-x" hidden><textarea id="bk-t" aria-label="備份文字" spellcheck="false"></textarea><button class="btn tonal" id="bk-p" style="padding:0 20px">從文字匯入</button></div>`;
   $$('#pane [data-j]').forEach(b=>b.onclick=()=>$('#'+b.dataset.j).scrollIntoView({behavior:'smooth',block:'start'}));
-  $$('#pane .row input').forEach(x=>x.onchange=()=>{cs[x.dataset.i]=x.checked;x.parentElement.classList.toggle('dn',x.checked);store.set('tf-checks',cs);$('#cc').textContent=`${n()} / ${CHECKS.length}`;$('#cb').style.width=n()/CHECKS.length*100+'%'});
+  const drawT=()=>{$('#tc').textContent=`${TODO.filter(([k])=>td[k]).length} / ${TODO.length}`};drawT();
+  $$('#pane .row.td input').forEach(x=>x.onchange=()=>{td[x.dataset.td]=x.checked;x.parentElement.classList.toggle('dn',x.checked);store.set('tf6-todo',td);drawT()});
+  $$('#pane .row:not(.td) input').forEach(x=>x.onchange=()=>{cs[x.dataset.i]=x.checked;x.parentElement.classList.toggle('dn',x.checked);store.set('tf-checks',cs);$('#cc').textContent=`${n()} / ${CHECKS.length}`;$('#cb').style.width=n()/CHECKS.length*100+'%'});
   const drawB=()=>{FIELDS.forEach(f=>{$('#lb-'+f.k).textContent=f.t==='range'?`${bs[f.k]} ${f.u}`:''});const L=[['租金',+bs.rent],['電費',bs.kwh*bs.rate],['洗衣',bs.wash*bs.washFee],['機車油錢',+bs.fuel],['餐費',bs.food*30],['電信費',+bs.tel],['日用品',+bs.daily],['機車保養',+bs.moto],['醫療與雜支',+bs.med],['娛樂與訂閱',+bs.fun],['設備準備金',+bs.rsv]],T=L.reduce((a,[,v])=>a+v,0);$('#bt').textContent=money(T);$('#bl').innerHTML=L.map(([k,v])=>`<div><span>${k}</span><span>${money(v)}</span></div>`).join('')+`<div><span>一年</span><span>${money(T*12)}</span></div>`+(bs.inc>0?`<div><span>月收入扣掉支出</span><span>${money(bs.inc-T)}</span></div>`:'')};
   $$('#pane .fd input').forEach(x=>x.oninput=()=>{bs[x.dataset.k]=parseFloat(x.value)||0;store.set('tf-budget',bs);drawB()});
   drawB();
@@ -1082,9 +1103,10 @@ function paneRental(el){
     $('#lg-add').onclick=()=>{const e={id:Date.now().toString(36)};$$('#lgx .lgf [data-k]').forEach(x=>{const v=x.value.trim();e[x.dataset.k]=x.type==='number'?(parseFloat(v)||0):v});if(!e.d)e.d=today();(lg[lt]||(lg[lt]=[])).push(e);store.set('tf6-log',lg);drawL();toast('已新增'+T.t+'紀錄')};
     $$('#lgx [data-del]').forEach(b=>b.onclick=()=>{lg[lt]=(lg[lt]||[]).filter(e=>e.id!==b.dataset.del);store.set('tf6-log',lg);drawL()})};
   drawL();
-  const ls=store.get('tf6-lease',{});
+  const ls=Object.assign({from:'2026-12-20',to:'2027-12-19',dep:18400},store.get('tf6-lease',{}));
   const drawS=()=>{const n=ls.to?Math.ceil((new Date(ls.to+'T00:00')-new Date(today()+'T00:00'))/864e5):null;$('#ls-d').textContent=n==null||isNaN(n)?'填入到期日後會顯示剩餘天數':n>=0?`距離到期還有 ${n} 天`:`已到期 ${-n} 天`};
-  $('#lsx').innerHTML=`<div class="lgf">${LEASE.map(f=>fld(f,ls[f.k],'ls')).join('')}</div><p class="sup" id="ls-d"></p>`;
+  const dd=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5),rd=(()=>{const n=new Date();if(n.getDate()>10)n.setMonth(n.getMonth()+1,10);else n.setDate(10);return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-10'})();
+  $('#lsx').innerHTML=`<div class="lgf">${LEASE.map(f=>fld(f,ls[f.k],'ls')).join('')}</div><p class="sup" id="ls-d"></p><div class="sec">重要日期</div>${KEYD.concat([[rd,'下一次繳租金，每月 10 日前']]).sort((a,b)=>a[0]<b[0]?-1:1).map(([d,t])=>{const n=dd(d);return `<div class="kd${n<0?' pa':n<=7?' so':''}"><b>${d}</b><span>${t}</span><i>${n<0?'已過':n===0?'今天':n+' 天後'}</i></div>`}).join('')}<p class="note">來源：2026-12-18 簽約時代管說明與錄音摘要；條文以手上的租約正本為準</p>`;
   $$('#lsx [data-k]').forEach(x=>x.oninput=()=>{ls[x.dataset.k]=x.type==='number'?(parseFloat(x.value)||0):x.value;store.set('tf6-lease',ls);drawS()});
   drawS();
   const bkGet=()=>{const o={};BKEYS.forEach(k=>{const v=store.get(k,null);if(v!=null)o[k]=v});return JSON.stringify(o)};
