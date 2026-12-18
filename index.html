@@ -41,7 +41,7 @@ a{color:var(--pr);text-decoration:none}
 <div id="stage">
 
 <style>
-#mapw{position:absolute;inset:0;overflow:hidden;background:#ededed}
+#mapw{position:absolute;inset:0;overflow:hidden;background:#f6f6f5}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .top{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top)) 0 0;z-index:2;pointer-events:none}
 .top>*{pointer-events:auto}
@@ -365,8 +365,8 @@ h3 .ic{color:var(--on)}
 .li:last-child,.st:last-of-type,.tl:last-child,.gi:last-child,.row:last-child,.fact:last-child,.kd:last-child,.rh:last-child,.lge:last-child,.fd:last-child{border-bottom:0}
 .li .t b{font-weight:700;font-size:15px}
 .li .tr{font-weight:700;color:var(--pr)}
-.av{border-radius:12px;background:var(--bg)}
-.li.off .av{background:var(--bg)!important;color:#8a8a8e!important}
+.av{border-radius:50%;background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ye)}
+.li.off .av{background:var(--sf)!important;color:#8a8a8e;box-shadow:inset 0 0 0 2.5px #c4c4c4}
 .btn{font-weight:700}
 .fill{background:var(--ye);color:var(--ink)}
 .tonal{background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 1px var(--olv)}
@@ -587,12 +587,16 @@ let W=0,Hh=0,DPR=1,topPad=112,botPad=0,CY=0,hits=[],bhits=[];
 let osDark=matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark=()=>false;
 const PALS={
- l:{land:'#ededed',road:['#fde293','#fff','#fff','#fff','#fff','#f9f9f9'],cas:['#f0b93a','#d3d3d3','#d3d3d3','#d3d3d3','#d8d8d8','#dedede'],water:'#a3c9f5',park:'#ceead6',b:'#dfe3e7',bw:['#c9ced4','#bcc2c9'],txt:'#5f6368',halo:'#fff',fog:'rgba(237,237,237,',rail:'#bdbdbd'},
+ l:{land:'#f6f6f5',road:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],cas:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],water:'#a9dcf2',park:'#cfeccd',b:'#dfe3e7',bw:['#c9ced4','#bcc2c9'],txt:'#42526a',halo:'#fff',fog:'rgba(246,246,245,',rail:'#c4c4c4'},
  d:{land:'#242f3e',road:['#746855','#45505f','#414c5a','#3c4654','#38414e','#333c49'],cas:['#1f2835','#1c2530','#1c2530','#1c2530','#1e2733','#202936'],water:'#17263c',park:'#263c3f',b:'#323d4d',bw:['#2a3443','#232c39'],txt:'#9aa5b4',halo:'#1c2530',fog:'rgba(36,47,62,',rail:'#56606e'}};
 const RW=[9,8,6.5,5,3.4,2.2];
 const ROADS=[[],[],[],[],[],[]];G.r.forEach(a=>ROADS[a[0]].push(a));
+/* 每個路名找最近的路段，記下方向，畫的時候順著路寫 */
+const LDIR=G.l.map(([,x,y])=>{let bd=1600,d=null;for(const a of G.r)for(let i=1;i<a.length-2;i+=2){const ax=a[i],ay=a[i+1],vx=a[i+2]-ax,vy=a[i+3]-ay,l2=vx*vx+vy*vy;if(!l2)continue;const t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/l2)),ex=ax+vx*t-x,ey=ay+vy*t-y,q=ex*ex+ey*ey;if(q<bd){bd=q;const l=Math.sqrt(l2);d=[vx/l,vy/l]}}return d});
+/* 紅綠燈：同一個路口的號誌併成一個 */
+const SIG=[];for(let i=0;i<LM.s.length;i+=2){const x=LM.s[i],y=LM.s[i+1];if(!SIG.some(q=>Math.hypot(q[0]-x,q[1]-y)<28))SIG.push([x,y])}
 /* 建築：屋頂色、亮面牆、暗面牆 */
-const BK={res:['#ebe7e1','#d6d1c9','#c5bfb6'],apt:['#e2e6ee','#c5ccd9','#b1bac9'],ind:['#d3dce1','#b4c1c8','#9fadb5'],sch:['#ffe2b8','#f6c684','#e8b064'],med:['#fff','#f6c1bc','#eaa7a1'],cvs:['#d9f0de','#f4f4f4','#e0e0e0'],shop:['#d2e3fc','#a8c7fa','#8ab4f8'],food:['#fde8cd','#f9cd94','#efb972'],bank:['#d5efe5','#a3d8c0','#8ac9af'],gov:['#dee1f6','#b7bde9','#a1a8dd'],temple:['#f0a83c','#cf4034','#b03026'],fuel:['#f3f4f6','#d0d4d9','#bfc4ca'],learn:['#ebddf9','#ceb4ef','#bc9ce7'],svc:['#cfefea','#98d6cd','#7ec7bd'],work:['#c8dcfd','#8cb6f9','#6ea0f1'],home:['#4285f4','#1a73e8','#1558d6'],laundry:['#cfeff3','#95d8df','#79c9d1'],pkg:['#fbd5e9','#f4a6cf','#eb8bbf']};
+const BK={res:['#e9e9e8','#d8d8d7','#cacac9'],apt:['#e3e5e8','#cfd3d8','#c0c5cc'],ind:['#e0e3e6','#cbd0d5','#bcc2c8'],sch:['#ffe2b8','#f6c684','#e8b064'],med:['#fff','#f6c1bc','#eaa7a1'],cvs:['#d9f0de','#f4f4f4','#e0e0e0'],shop:['#d2e3fc','#a8c7fa','#8ab4f8'],food:['#fde8cd','#f9cd94','#efb972'],bank:['#d5efe5','#a3d8c0','#8ac9af'],gov:['#dee1f6','#b7bde9','#a1a8dd'],temple:['#f0a83c','#cf4034','#b03026'],fuel:['#f3f4f6','#d0d4d9','#bfc4ca'],learn:['#ebddf9','#ceb4ef','#bc9ce7'],svc:['#cfefea','#98d6cd','#7ec7bd'],work:['#c8dcfd','#8cb6f9','#6ea0f1'],home:['#4285f4','#1a73e8','#1558d6'],laundry:['#cfeff3','#95d8df','#79c9d1'],pkg:['#fbd5e9','#f4a6cf','#eb8bbf']};
 const BC={res:'#80868b',apt:'#5f6b7a',ind:'#546e7a',sch:'#c26401',med:'#d93025',cvs:'#188038',shop:'#1a73e8',food:'#c26401',bank:'#00796b',gov:'#3949ab',temple:'#b3261e',fuel:'#5d4037',learn:'#8430ce',svc:'#00897b',work:'#185abc',home:'#1a73e8',laundry:'#0b7f8c',pkg:'#c2185b'};
 const BI={res:'home',apt:'apartment',ind:'factory',sch:'school',med:'local_hospital',cvs:'local_convenience_store',shop:'shopping_cart',food:'restaurant',bank:'paid',gov:'account_balance',temple:'temple',fuel:'local_gas_station',learn:'local_library',svc:'directions_bus',work:'work',home:'home',laundry:'local_laundry_service',pkg:'inventory_2'};
 const KN={res:'住宅',apt:'公寓大樓',ind:'廠房倉庫',sch:'學校',med:'醫療',cvs:'便利商店',shop:'商店賣場',food:'餐飲',bank:'銀行',gov:'機關',temple:'廟宇教會',fuel:'加油站',learn:'文教休閒',svc:'車站',work:'公司',home:'租屋處',laundry:'自助洗衣',pkg:'取貨點'};
@@ -609,14 +613,15 @@ function unproj(sx,sy){const rx=(sx-W/2)/S.z,ry=-(sy-CY)/(S.z*S.tilt),c=Math.cos
 function poly(a,st,close){for(let i=st;i<a.length;i+=2){const p=proj(a[i],a[i+1],0);i===st?cx.moveTo(p[0],p[1]):cx.lineTo(p[0],p[1])}if(close)cx.closePath()}
 let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})};
 
-function pin(x,y,r,col,icon,a,k){
+function pin(x,y,r,col,icon,a,k,ring){
   const cy0=y-r*1.6,an=.7,sx=Math.sin(an)*r,sy=Math.cos(an)*r;
   cx.fillStyle='rgba(0,0,0,.22)';cx.beginPath();cx.ellipse(x,y,r*.55,r*.22,0,0,7);cx.fill();
   cx.globalAlpha=a;
   cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-sx,cy0+sy);cx.arc(x,cy0,r,Math.PI/2+an,Math.PI/2-an+Math.PI*2);cx.closePath();
-  cx.save();cx.shadowColor='rgba(0,0,0,.28)';cx.shadowBlur=5*DPR;cx.shadowOffsetY=1.5*DPR;cx.fillStyle=k===2?'#1c1c1e':k===1?'#ffd333':'#fff';cx.fill();cx.restore();
-  cx.lineWidth=k===1?2:1.25;cx.strokeStyle=k===2?'#fff':k===1?'#1c1c1e':'rgba(0,0,0,.3)';cx.stroke();
-  const s=r*1.25;cx.save();cx.translate(x-s/2,cy0-s/2);cx.scale(s/24,s/24);cx.fillStyle=k===2?'#ffd333':k===1?'#1c1c1e':col;cx.fill(p2(icon));cx.restore();
+  cx.save();cx.shadowColor='rgba(0,0,0,.28)';cx.shadowBlur=5*DPR;cx.shadowOffsetY=1.5*DPR;cx.fillStyle=k===2?'#1c1c1e':k===1?'#ffd333':ring;cx.fill();cx.restore();
+  if(k){cx.lineWidth=k===1?2:1.25;cx.strokeStyle=k===2?'#fff':'#1c1c1e';cx.stroke()}
+  else{cx.fillStyle='#fff';cx.beginPath();cx.arc(x,cy0,r*.78,0,7);cx.fill()}
+  const s=r*(k?1.25:1.12);cx.save();cx.translate(x-s/2,cy0-s/2);cx.scale(s/24,s/24);cx.fillStyle=k===2?'#ffd333':col;cx.fill(p2(icon));cx.restore();
   cx.globalAlpha=1;return cy0;
 }
 function drawBld(b,flat,kz){
@@ -676,7 +681,7 @@ function render(){
   cx.strokeStyle='#cfeeda';cx.lineWidth=RW[3]*zr;cx.beginPath();X.pm.forEach(a=>poly(a,0));cx.stroke();
   for(const k of Object.keys(HOTG).sort()){cx.strokeStyle=k[0]==='2'?'#f5aaa3':'#fbd3cf';cx.lineWidth=RW[+k[2]]*zr;cx.beginPath();HOTG[k].forEach(a=>poly(a,2));cx.stroke()}
   if(S.z>=1){cx.strokeStyle='#8fcfa2';cx.lineWidth=Math.max(1.2,1.3*zr);cx.beginPath();X.sw.forEach(a=>poly(a,0));cx.stroke()}
-  if(S.z>=1.5){cx.lineCap='butt';cx.strokeStyle='#9aa0a6';cx.lineWidth=Math.max(3,3.2*S.z);cx.setLineDash([Math.max(1.2,.55*S.z),Math.max(1.6,.8*S.z)]);cx.beginPath();X.cx.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);cx.lineCap='round'}
+  if(S.z>=1.5){cx.lineCap='butt';cx.strokeStyle='#fff';cx.lineWidth=Math.max(3,3.2*S.z);cx.setLineDash([Math.max(1.2,.55*S.z),Math.max(1.6,.8*S.z)]);cx.beginPath();X.cx.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);cx.lineCap='round'}
   cx.strokeStyle=pal.rail;cx.lineWidth=3;cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();
   cx.strokeStyle=pal.land;cx.lineWidth=1.5;cx.setLineDash([7,7]);cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);
   if(NAV.g)navLine();else if(S.route){const g=S.route[S.rmode].g,bk=S.rmode==='bike';
@@ -697,14 +702,21 @@ function render(){
   const FT='"Google Sans Flex","Noto Sans TC",Roboto,sans-serif';
   cx.font='500 12px '+FT;cx.textAlign='center';cx.textBaseline='middle';
   const occ=[],free=b=>!occ.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
-  G.l.forEach(([t,x,y,cl])=>{const hp=t==='中央路';if(hp&&S.z>=.7)t='中央路・人本道路';if((cl>3&&S.z<.9)||(cl>2&&S.z<.4))return;const p=proj(x,y,0);if(p[0]<0||p[0]>W||p[1]<topPad-30||p[1]>Hh)return;const w=cx.measureText(t).width+8,b=[p[0]-w/2,p[1]-9,p[0]+w/2,p[1]+9];if(!free(b))return;occ.push(b);cx.lineWidth=3;cx.strokeStyle=pal.halo;cx.strokeText(t,p[0],p[1]);cx.fillStyle=hp?'#146c2e':pal.txt;cx.fillText(t,p[0],p[1])});
+  cx.font='500 13px '+FT;
+  G.l.forEach(([t,x,y,cl],i)=>{const hp=t==='中央路';if(hp&&S.z>=.7)t='中央路・人本道路';if((cl>3&&S.z<.9)||(cl>2&&S.z<.4))return;const p=proj(x,y,0);if(p[0]<0||p[0]>W||p[1]<topPad-30||p[1]>Hh)return;
+    const d=LDIR[i];let an=0;if(d){const q=proj(x+d[0]*20,y+d[1]*20,0);an=Math.atan2(q[1]-p[1],q[0]-p[0]);if(an>Math.PI/2)an-=Math.PI;else if(an<-Math.PI/2)an+=Math.PI}
+    const hw=cx.measureText(t).width/2+4,ca=Math.abs(Math.cos(an)),sa=Math.abs(Math.sin(an)),ex=(hw*ca+9*sa)*.9,ey=(hw*sa+9*ca)*.9,b=[p[0]-ex,p[1]-ey,p[0]+ex,p[1]+ey];if(!free(b))return;occ.push(b);
+    cx.save();cx.translate(p[0],p[1]);cx.rotate(an);cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,0,0);cx.fillStyle=hp?'#146c2e':pal.txt;cx.fillText(t,0,0);cx.restore()});
+  if(S.z>=1.3)for(const [x,y] of SIG){const p=proj(x,y,0);if(p[0]<-10||p[0]>W+10||p[1]<topPad-10||p[1]>Hh+10)continue;const k=Math.min(1.25,S.z/1.6),w=7*k,h=17*k,X=p[0]-w/2,Y=p[1]-h/2;
+    cx.fillStyle='#fff';cx.strokeStyle='#9aa3ad';cx.lineWidth=1;cx.beginPath();cx.roundRect(X,Y,w,h,w/2);cx.fill();cx.stroke();
+    ['#e53935','#f9a825','#43a047'].forEach((c,j)=>{cx.fillStyle=c;cx.beginPath();cx.arc(p[0],Y+h*(.2+.3*j),1.9*k,0,7);cx.fill()})}
   /* 圖釘 */
   hits=[];bhits=[];const labs=[],rp=S.route?[RMAP[S.route.a],RMAP[S.route.b]]:CMP()?['gj52',RMAP[S.cmp]]:[];
   const sc=Math.min(1.15,Math.max(.8,S.z*1.1));
   P.filter(p=>NAV.g?(p.id==='home'||p===NAV.dest):p.id==='home'||rp.includes(p.id)||(!S.route&&!CMP()&&((S.sel&&S.sel.id===p.id)||match(p)))).map(p=>[proj(p.x,p.y,0),p]).sort((u,v)=>v[0][2]-u[0][2]).forEach(([g,p])=>{
     const sel=NAV.g?p===NAV.dest:(S.sel&&S.sel.id===p.id)||(S.route&&RMAP[S.route.b]===p.id)||(CMP()&&p.id===RMAP[S.cmp]),hm=p.id==='home';
     const r=(sel?16:hm?14:11)*sc;
-    const cy0=pin(g[0],g[1],r,p.closed?'#8a8a8e':COLT[p.c],p.i,(p.night||p.closed)&&!sel?.5:1,hm?2:sel?1:0);
+    const cy0=pin(g[0],g[1],r,p.closed&&!sel?'#8a8a8e':'#1c1c1e',p.i,(p.night||p.closed)&&!sel?.5:1,hm?2:sel?1:0,p.closed?'#c4c4c4':'#ffd333');
     if(sel||hm||S.z>1.25||rp.includes(p.id))labs.push([sel?0:hm?1:2,CMP()?(hm?'新 自強路93號':p.id==='gj52'?'舊 公教路52巷':p.n):hm?'租屋處':p.n,g[0]+r+5,cy0,sel||hm?'#1c1c1e':COLT[p.c],sel||hm||rp.includes(p.id)]);
     hits.push([g[0],cy0,r+9,p]);occ.push([g[0]-r,cy0-r,g[0]+r,g[1]]);
   });
@@ -766,7 +778,7 @@ $('#zin').onclick=()=>animTo({z:clampZ(S.z*1.6)});
 $('#zout').onclick=()=>animTo({z:clampZ(S.z/1.6)});
 $('#gohome').onclick=()=>{GPS.follow=false;gpsUI();if(NAV.on)animTo({x:0,y:0,z:1.3});else{select('home',false);animTo({x:0,y:0,z:1.3})}};
 $('#tilt').onclick=()=>animTo({tilt:S.tilt>.98?.58:1});
-$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="background:#fbd3cf"></i>易肇事路段</div><div class="lr"><i style="background:#f5aaa3"></i>事故特別多的路段</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；約 60 公尺內 4 件以上標淡紅，7 件以上加深</small>`;
+$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="background:#fbd3cf"></i>易肇事路段</div><div class="lr"><i style="background:#f5aaa3"></i>事故特別多的路段</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；約 60 公尺內 4 件以上標淡紅，7 件以上加深</small>`;
 $('#lgb').onclick=()=>{const e=$('#lgd'),b=$('#lgb');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',e.hidden?'false':'true')};
 $('#hm').onclick=()=>locate();
 $('#compass').onclick=()=>animTo({rot:Math.round(S.rot/(2*Math.PI))*2*Math.PI});
@@ -1017,7 +1029,7 @@ $('#nbe').onclick=navEnd;
 
 /* ---------- 各分頁 ---------- */
 const gm=(p,m)=>`https://www.google.com/maps/dir/?api=1&origin=${H[0]},${H[1]}&destination=${p.ll[0]},${p.ll[1]}&travelmode=${m}`;
-const av=p=>`<span class="av" style="color:${COLT[p.c]}">${ic(p.i)}</span>`;
+const av=p=>`<span class="av">${ic(p.i)}</span>`;
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const rentDay=now=>{const n=new Date(now);if(n.getDate()>10)n.setMonth(n.getMonth()+1,10);else n.setDate(10);return ymd(n)};
 /* 最近一個還沒過的重要日期 */
