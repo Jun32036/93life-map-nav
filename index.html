@@ -131,7 +131,7 @@ a{color:var(--pr);text-decoration:none}
   <div class="fabs">
     <div class="zoom"><button id="zin" aria-label="放大"><i data-ic="add"></i></button><button id="zout" aria-label="縮小"><i data-ic="remove"></i></button></div>
     <button class="fab" id="lgb" aria-label="圖例" aria-expanded="false"><i data-ic="layers"></i></button>
-    <button class="fab" id="compass" aria-label="轉回正北"><svg id="needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4.5 10h-9z" fill="#ea4335"/><path d="M12 22l-4.5-10h9z" fill="#bdc1c6"/></svg></button>
+    <button class="fab" id="compass" aria-label="轉回機車面對的方向，紅色指針仍指向北方"><svg id="needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4.5 10h-9z" fill="#ea4335"/><path d="M12 22l-4.5-10h9z" fill="#bdc1c6"/></svg></button>
     <button class="fab" id="gohome" aria-label="回到租屋處"><i data-ic="home"></i></button>
     <button class="fab" id="tilt" aria-label="切換 2D 與 3D 視角">2D</button>
     <button class="fab big" id="hm" aria-label="開啟定位，顯示我的位置"><i data-ic="my_location"></i></button>
@@ -569,8 +569,10 @@ const walkMin=d=>Math.max(1,Math.round(d*1.3/75));
 const fmtD=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
 
 /* ---------- 狀態 ---------- */
-const S={x:0,y:0,z:1.05,rot:-20*Math.PI/180,tilt:.58,sel:null,cat:'all',q:'',route:null,rmode:'car',cmp:'tf',cmpOn:false,dir:{}};
+const BASE_ROT=59.5*Math.PI/180; /* 基準面：機車通常面對的方向，沿自強路往中華路、洗特樂；路段方位角 59.5 度，量自地圖幾何 */
+const S={x:0,y:0,z:1.05,rot:BASE_ROT,tilt:.58,sel:null,cat:'all',q:'',route:null,rmode:'car',cmp:'tf',cmpOn:false,dir:{}};
 const sv=store.get('tf3-view',null);if(sv&&isFinite(sv.z))Object.assign(S,{x:sv.x,y:sv.y,z:sv.z,rot:sv.rot,tilt:sv.tilt});
+if(!store.get('tf7-base',0)){S.rot=BASE_ROT;store.set('tf7-base',1)}
 const TABS=['explore','routes','daily','gear','rental'];
 let tab={places:'explore',day:'daily',trash:'daily',check:'rental',budget:'rental'}[store.get('tf3-tab','explore')]||store.get('tf3-tab','explore');
 if(!TABS.includes(tab))tab='explore';
@@ -783,7 +785,7 @@ $('#tilt').onclick=()=>animTo({tilt:S.tilt>.98?.58:1});
 $('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="background:#fbd3cf"></i>易肇事路段</div><div class="lr"><i style="background:#f5aaa3"></i>事故特別多的路段</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；約 60 公尺內 4 件以上標淡紅，7 件以上加深</small>`;
 $('#lgb').onclick=()=>{const e=$('#lgd'),b=$('#lgb');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',e.hidden?'false':'true')};
 $('#hm').onclick=()=>locate();
-$('#compass').onclick=()=>animTo({rot:Math.round(S.rot/(2*Math.PI))*2*Math.PI});
+$('#compass').onclick=()=>animTo({rot:BASE_ROT+Math.round((S.rot-BASE_ROT)/(2*Math.PI))*2*Math.PI});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{osDark=e.matches;draw()});
 const themeObs=new MutationObserver(draw);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.fonts&&document.fonts.ready.then(draw);
@@ -1248,8 +1250,8 @@ const FACTS=[
  {id:'cook',i:'restaurant',t:'開伙',d:'廣告標示不可開伙，簽約時沒有談到；電鍋、微波爐、熱水壺的使用規定待向代管確認',ev:'ad'},
  {id:'mail',i:'local_post_office',t:'收件',d:'信件可寄到代管公司（竹南大埔），到件用 LINE 通知，上班時間自取；或寄租屋處並註明三樓 B',ev:'lease',src:'2026-12-18 簽約時代管說明'},
  {id:'sched',i:'wb_sunny',t:'作息',d:'06:00–18:00，天黑前回房'}];
-const TODO=[['pic','點交後三天內，把沒拍到的髒汙破損補拍照傳給代管','2026-12-21'],['ext','買延長線'],['acct','把租金匯款帳號設為常用，每月 10 日前匯款'],['meter','向代管要電錶起始度數的照片'],['cook','向代管確認開伙與電鍋、微波爐、熱水壺的規定'],['keep','原本的蓮蓬頭與窗簾若換下來，收好留到退租'],['copy','收好租約第二份與 9,200 定金收據']];
-const KEYD=[['2026-12-18','簽約，交鑰匙'],['2026-12-20','起租'],['2026-12-21','瑕疵補拍照期限'],['2027-03-18','耗材保固到期，約略日期'],['2027-11-01','代管詢問續約，約略日期'],['2027-11-19','不續租的最晚通知日'],['2027-12-19','租約到期']];
+const TODO=[['ext','買延長線'],['acct','把租金匯款帳號設為常用，每月 10 日前匯款'],['meter','向代管要電錶起始度數的照片'],['cook','向代管確認開伙與電鍋、微波爐、熱水壺的規定'],['keep','原本的蓮蓬頭與窗簾若換下來，收好留到退租'],['copy','收好租約第二份與 9,200 定金收據']];
+const KEYD=[['2026-12-18','簽約，交鑰匙'],['2026-12-20','起租'],['2027-03-18','耗材保固到期，約略日期'],['2027-11-01','代管詢問續約，約略日期'],['2027-11-19','不續租的最晚通知日'],['2027-12-19','租約到期']];
 const RHIST=[
  {id:22515794,g:0,r:9200,f:'3F/5F',p:9,n:'不可開伙；2026-12-18 搜尋索引顯示 9,700 元、4F/5F、8 坪，同一則廣告可能換過房間'},
  {id:22215548,g:0,r:11200,f:'5F/5F',p:9,n:'可開伙；標題寫竹南大埔園區，與地址不符，可信度低'},
