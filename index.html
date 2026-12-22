@@ -466,6 +466,7 @@ h3 .ic{color:var(--on)}
 @media(max-height:520px){[data-layout=wide] #nav .cap{gap:0}[data-layout=wide] #nav button{padding:5px 0}}
 #lgd .lk3{display:flex;flex-wrap:wrap;gap:5px 10px;margin:8px 0;padding-top:8px;border-top:1px solid var(--olv)}
 #lgd .lk3 span{display:flex;align-items:center;gap:5px}
+#pane>.acts.rare{margin-top:12px}
 .card.ng .acts{margin:10px 0 2px}
 .ngr{padding:12px 0;border-top:1px dashed var(--dash);margin-top:10px}
 .ngr[data-ng]{cursor:pointer}
@@ -637,7 +638,13 @@ const TABS=['explore','routes','daily','gear','rental'];
 let tab={places:'explore',day:'daily',trash:'daily',check:'rental',budget:'rental'}[store.get('tf3-tab','explore')]||store.get('tf3-tab','explore');
 if(!TABS.includes(tab))tab='explore';
 const inCat=p=>S.cat==='all'||(S.cat==='w10'?wkIn(p):S.cat==='day'?DAYSET.has(p.id):S.cat==='pkg'?(p.c==='pkg'||p.pk):p.c===S.cat);
-const match=p=>{if(!S.q)return inCat(p);const k=S.q.toLowerCase();return (p.n+p.a+p.note+CN[p.c]).toLowerCase().includes(k)};
+/* 少去的店家：走路超過 10 分鐘，而圈內已有同品牌門市的，預設收起；可以在地點卡片自己改 */
+const RARE=store.get('tf8-rare',{});let rareOn=false;
+const brand=p=>(p.n.match(/^(蝦皮店到店|7-ELEVEN|全家|萊爾富|全聯)/)||[])[1];
+const rareAlt=p=>{const b=brand(p);return b&&p.id!=='home'&&!wkIn(p)?P.filter(q=>q!==p&&brand(q)===b&&wkIn(q)).sort((a,c)=>wkDist(a)-wkDist(c))[0]||null:null};
+const rareAuto=p=>!!rareAlt(p),isRare=p=>p.id in RARE?!!RARE[p.id]:rareAuto(p);
+const rareN=()=>P.filter(p=>p.id!=='home'&&inCat(p)&&isRare(p)).length;
+const match=p=>{if(!S.q)return inCat(p)&&(rareOn||!isRare(p));const k=S.q.toLowerCase();return (p.n+p.a+p.note+CN[p.c]).toLowerCase().includes(k)};
 
 /* ---------- 地圖 ---------- */
 const cv=$('#cv'),cx=cv.getContext('2d'),mapw=$('#mapw'),stage=$('#stage'),sheet=$('#sheet');
@@ -1130,7 +1137,7 @@ function homeCards(){
   dc('data-tab="rental" data-j="s-todo"','入住待辦',`${tn} / ${TODO.length}`,tn===TODO.length?'全部完成':`還有 ${TODO.length-tn} 項`,'flag')+
   (kd?dc('data-tab="rental" data-j="s-ls"','重要日期',kd[0]===0?'今天':kd[0]+' 天後',kd[1].slice(5).replace('-','/')+' '+kd[2],'calendar_month'):'')+`</div>`+walkCard()}
 let wkOpen=false;
-const wkSum=()=>{const d=wkV()*WMIN,n=P.filter(wkIn).length,v2=wkV2();return `<strong>${Math.round(d)} m</strong><span>約 ${Math.round(d/wkSt()).toLocaleString()} 步｜圈內 ${n} 個據點</span>`+(v2?`<span>邁開步伐（步長約 ${Math.round(wkHt()*.415)} 公分）可到 ${Math.round(v2*WMIN)} m，虛線圈</span>`:'')};
+const wkSum=()=>{const d=wkV()*WMIN,n=P.filter(p=>wkIn(p)&&!isRare(p)).length,v2=wkV2();return `<strong>${Math.round(d)} m</strong><span>約 ${Math.round(d/wkSt()).toLocaleString()} 步｜圈內 ${n} 個據點</span>`+(v2?`<span>邁開步伐（步長約 ${Math.round(wkHt()*.415)} 公分）可到 ${Math.round(v2*WMIN)} m，虛線圈</span>`:'')};
 function walkCard(){const f=(k,l,st)=>`<label>${l}<input id="wk-${k}" data-wk="${k}" type="number" inputmode="decimal" min="0" step="${st}" value="${esc(WLK[k])}"></label>`;
   return `<p class="sec">走路 ${WMIN} 分鐘生活圈</p><div class="card wk"><div class="wks" id="wk-s">${wkSum()}</div>
   <div class="acts"><button class="btn ${WLK.ring?'fill':'tonal'}" id="wk-ring" aria-pressed="${WLK.ring}">${ic('explore')}${WLK.ring?'隱藏圓圈':'顯示圓圈'}</button><button class="btn tonal" id="wk-list">${ic('directions_walk')}只看圈內</button><button class="btn tonal" id="wk-set" aria-expanded="${wkOpen}">${ic('build')}步行資料</button></div>
@@ -1146,16 +1153,20 @@ function paneExplore(el){
   const list=P.filter(x=>x.id!=='home'&&x.id!==(p&&p.id)&&match(x)).sort((a,b)=>(a.closed||0)-(b.closed||0)||a.d-b.d);
   let top;
   if(p){
-    const tags=(wkIn(p)?`<span class="tg g">走路 ${WMIN} 分內</span>`:'')+(p.core?'<span class="tg b">核心據點</span>':'')+(p.h24?'<span class="tg g">24 小時</span>':'')+(p.t?`<span class="tg">${p.t}</span>`:'')+(p.closed?'<span class="tg r">暫停開放</span>':'')+(p.tbc?'<span class="tg y">待現場確認</span>':'')+(p.night?'<span class="tg r">夜間不用</span>':'')+(p.ap?'<span class="tg y">位置約略</span>':'');
+    const rr=isRare(p),alt=rr&&!(p.id in RARE)?rareAlt(p):null;
+    const tags=(rr?'<span class="tg">少去</span>':'')+(wkIn(p)?`<span class="tg g">走路 ${WMIN} 分內</span>`:'')+(p.core?'<span class="tg b">核心據點</span>':'')+(p.h24?'<span class="tg g">24 小時</span>':'')+(p.t?`<span class="tg">${p.t}</span>`:'')+(p.closed?'<span class="tg r">暫停開放</span>':'')+(p.tbc?'<span class="tg y">待現場確認</span>':'')+(p.night?'<span class="tg r">夜間不用</span>':'')+(p.ap?'<span class="tg y">位置約略</span>':'');
     top=`<div class="card pc"><div class="hd"><div><h2>${esc(p.n)}</h2><p class="sup">${CN[p.c]}｜${esc(p.a)}</p></div><button class="icb" id="desel" aria-label="關閉這個地點">${ic('close')}</button></div>
     <p style="margin-top:6px">${esc(p.note)}</p><p class="sup">步行 ${fmtD(wkDist(p))}，約 ${wkMin(p)} 分、${Math.round(wkDist(p)/wkSt()).toLocaleString()} 步｜直線 ${fmtD(p.d)}</p>
     <div class="acts"><button class="btn fill" data-nav="foot">${ic('directions_walk')}步行導航</button><button class="btn tonal" data-nav="moto">${ic('two_wheeler')}機車</button><button class="btn tonal" data-nav="bike">${ic('directions_bike')}腳踏車</button><button class="btn tonal" id="nav-back">${ic('home')}回租屋處</button><a class="btn outl" href="${gm(p,'walking')}" target="_blank" rel="noopener">${ic('open_in_new')}Google 地圖</a></div>
-    ${tags?`<div class="tags">${tags}</div>`:''}${p.src?`<p class="note">資料來源：${esc(p.src)}${p.url?`｜<a href="${p.url}" target="_blank" rel="noopener">開啟來源</a>`:''}</p>`:''}</div>`;
-  }else top=`<div class="hd"><div><h2>自強路93號</h2><p class="sup">詠康居社區｜${P.length-1} 個生活據點</p></div></div>`+(S.q?'':homeCards());
+    ${tags?`<div class="tags">${tags}</div>`:''}${alt?`<p class="note" id="rare-why">走路超過 ${WMIN} 分鐘，圈內已有同品牌的${esc(alt.n)}（${wkMin(alt)} 分），所以預設收起</p>`:''}<div class="acts" style="margin-top:10px"><button class="btn tonal" id="rare-b" aria-pressed="${rr}">${ic(rr?'star':'history')}${rr?'恢復常去':'標為少去'}</button></div>${p.src?`<p class="note">資料來源：${esc(p.src)}${p.url?`｜<a href="${p.url}" target="_blank" rel="noopener">開啟來源</a>`:''}</p>`:''}</div>`;
+  }else top=`<div class="hd"><div><h2>自強路93號</h2><p class="sup">詠康居社區｜${P.filter(x=>x.id!=='home'&&!isRare(x)).length} 個生活據點${P.some(isRare)?`，另收起 ${P.filter(isRare).length} 個少去的`:''}</p></div></div>`+(S.q?'':homeCards());
   const hdr=S.q?`「${esc(S.q)}」找到 ${list.length} 個地點`:`${p?'其他':''}${S.cat==='all'?'':CATS[S.cat][0]}地點，由近到遠`;
-  el.innerHTML=top+`<p class="sec">${hdr}</p>`+(list.length?list.map(x=>`<button class="li${x.closed?' off':''}" data-id="${x.id}">${av(x)}<span class="t"><b>${esc(x.n)}</b><span class="sup">${esc(x.note)}</span></span><span class="tr"><b>${wkMin(x)} 分</b><small>${fmtD(wkDist(x))}</small></span></button>`).join(''):`<div class="empty">找不到符合的地點<br>換個關鍵字，或清除搜尋看全部<br><button class="btn outl" id="clr" style="margin-top:12px;padding:0 20px">清除搜尋</button></div>`)+
-  `<p class="note">分鐘數依實際步行路線的距離與你的步行速度計算；地圖上的圓圈是把 10 分鐘的路程除以 1.25 倍繞路換成直線半徑，只是估算；標示「位置約略」的點是用門牌推算</p>`;
+  el.innerHTML=top+`<p class="sec">${hdr}</p>`+(list.length?list.map(x=>`<button class="li${x.closed?' off':''}" data-id="${x.id}">${av(x)}<span class="t"><b>${esc(x.n)}</b><span class="sup">${isRare(x)?'少去｜':''}${esc(x.note)}</span></span><span class="tr"><b>${wkMin(x)} 分</b><small>${fmtD(wkDist(x))}</small></span></button>`).join(''):`<div class="empty">找不到符合的地點<br>換個關鍵字，或清除搜尋看全部<br><button class="btn outl" id="clr" style="margin-top:12px;padding:0 20px">清除搜尋</button></div>`)+
+  (!S.q&&rareN()?`<div class="acts rare"><button class="btn tonal" id="rare-t" aria-expanded="${rareOn}">${ic('history')}${rareOn?'收起':'顯示'}少去的 ${rareN()} 間</button></div>`:'')+
+  `<p class="note">走路超過 ${WMIN} 分鐘、圈內已有同品牌門市的店家預設收起，任何地點都可以在它的卡片標為少去或恢復；分鐘數依實際步行路線的距離與你的步行速度計算；地圖上的圓圈是把 10 分鐘的路程除以 1.25 倍繞路換成直線半徑，只是估算；標示「位置約略」的點是用門牌推算</p>`;
   $$('#pane .li').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
+  $('#rare-t')&&($('#rare-t').onclick=()=>{rareOn=!rareOn;renderPane();draw()});
+  $('#rare-b')&&($('#rare-b').onclick=()=>{const v=!isRare(p);if(v===rareAuto(p))delete RARE[p.id];else RARE[p.id]=v;store.set('tf8-rare',RARE);toast(v?`已標為少去：${p.n}`:`已恢復：${p.n}`);renderPane();draw()});
   $$('#pane [data-nav]').forEach(b=>b.onclick=()=>navStart(p,b.dataset.nav));
   $('#nav-home')&&($('#nav-home').onclick=()=>navStart(byId('home'),NAV.mode));
   $('#nav-loc')&&($('#nav-loc').onclick=locate);
@@ -1360,7 +1371,7 @@ const LOGT=[
  {k:'fix',i:'build',t:'維修',f:[{k:'what',l:'項目',w:1,ph:'例如：冷氣漏水'},{k:'st',l:'狀態',o:['待處理','處理中','完成']},{k:'done',l:'完成日',d:1}],s:e=>`${e.what||'未填項目'}｜${e.st}${e.done?'｜'+e.done+' 完成':''}`},
  {k:'rate',i:'star',t:'評價',f:[{k:'sc',l:'滿意度',o:['5 很滿意','4','3 普通','2','1 想搬']},{k:'stay',l:'續住意願',o:['續住','觀望','想搬']}],s:e=>`滿意度 ${String(e.sc).slice(0,1)}｜${e.stay}`}];
 const LEASE=[{k:'from',l:'起租日',d:1},{k:'to',l:'到期日',d:1},{k:'dep',l:'押金 元',n:1},{k:'memo',l:'備註',w:1,ph:'續約、退租通知期限等'}];
-const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease','tf6-todo','tf7-walk'];
+const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease','tf6-todo','tf7-walk','tf8-rare'];
 const CHECKS=['房內有偵煙器','走廊有滅火器','除了電梯還有逃生樓梯','洗衣機是房內還是公用','可不可以開伙','管理費是否含在 9,200','電費計價方式與每度價格','房間面馬路還是背面','網路速度實測','冷氣、熱水器實際運作','門鎖與大門門禁','押金金額與退還條件','確認房內用餐及熱水壺、微波爐、電鍋的使用規定','確認公共垃圾區、廚餘分類及清運時間','確認適用的垃圾車停靠點及時段','確認有線網路與桌椅配置','確認逃生樓梯可通往戶外且不受店面限制','氣密窗關緊後車聲實測（白天、夜間各一次）','白天實際走一次到上地標定點','樓梯與走廊照明是否充足','房內門口、床邊位置可裝感應燈','詠康居住戶規約中房客要遵守的規定','管委會報修、噪音反映的窗口與公告欄位置'];
 const FIELDS=[{k:'rent',l:'租金',t:'num',v:9200,u:'元'},{k:'kwh',l:'每月用電',t:'range',v:120,min:30,max:400,step:10,u:'度'},{k:'rate',l:'電價',t:'range',v:3.8,min:2.8,max:4.8,step:.1,u:'元/度'},{k:'wash',l:'洗衣次數',t:'range',v:4,min:0,max:12,step:1,u:'次/月'},{k:'washFee',l:'每次洗加烘',t:'num',v:100,u:'元'},{k:'fuel',l:'機車油錢',t:'num',v:300,u:'元/月'},{k:'food',l:'每日餐費',t:'range',v:250,min:100,max:600,step:10,u:'元'},{k:'tel',l:'電信費',t:'num',v:2798,u:'元/月'},{k:'daily',l:'日用品',t:'num',v:800,u:'元/月'},{k:'moto',l:'機車保養攤提',t:'num',v:500,u:'元/月'},{k:'med',l:'醫療與雜支',t:'num',v:500,u:'元/月'},{k:'fun',l:'娛樂與訂閱',t:'num',v:1500,u:'元/月'},{k:'rsv',l:'設備汰換準備金',t:'num',v:1000,u:'元/月'},{k:'inc',l:'月收入，選填',t:'num',v:0,u:'元'}];
 function paneRental(el){
