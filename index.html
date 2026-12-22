@@ -366,7 +366,14 @@ h3 .ic{color:var(--on)}
 .li,.st,.tl,.gi,.row,.fact,.kd,.rh,.lge,.fd{border-bottom:1px dashed var(--dash)}
 .li:last-child,.st:last-of-type,.tl:last-child,.gi:last-child,.row:last-child,.fact:last-child,.kd:last-child,.rh:last-child,.lge:last-child,.fd:last-child{border-bottom:0}
 .li .t b{font-weight:700;font-size:15px}
-.li .tr{font-weight:700;color:var(--pr)}
+.li .tr{display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.li .tr b{font-weight:700;color:var(--pr)}
+.li .tr small{font-size:12px;color:var(--onv)}
+.card.wk{padding:12px 16px 10px}
+.wks{display:flex;flex-direction:column;line-height:1.4}
+.wks strong{font-size:20px;font-weight:700;color:var(--or)}
+.wks span{font-size:13px;color:var(--onv)}
+.card.wk .acts{margin:10px -16px 4px}
 .av{border-radius:50%;background:var(--sf);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--ye)}
 .li.off .av{background:var(--sf)!important;color:#8a8a8e;box-shadow:inset 0 0 0 2.5px #c4c4c4}
 .btn{font-weight:700}
@@ -493,7 +500,7 @@ const P2={},p2=n=>P2[n]||(P2[n]=new Path2D(IC[n]||''));
 const money=n=>'$'+Math.round(n).toLocaleString();
 
 /* ---------- 地點 ---------- */
-const CATS={all:['全部',''],day:['白天常用','wb_sunny'],laundry:['洗衣','local_laundry_service'],food:['飲食','restaurant'],shop:['採買','shopping_cart'],pkg:['取貨','inventory_2'],trash:['垃圾','delete'],med:['醫療','local_hospital'],learn:['學習休閒','local_library'],svc:['交通服務','directions_bus'],work:['通勤','factory']};
+const CATS={all:['全部',''],w10:['走路 10 分','directions_walk'],day:['白天常用','wb_sunny'],laundry:['洗衣','local_laundry_service'],food:['飲食','restaurant'],shop:['採買','shopping_cart'],pkg:['取貨','inventory_2'],trash:['垃圾','delete'],med:['醫療','local_hospital'],learn:['學習休閒','local_library'],svc:['交通服務','directions_bus'],work:['通勤','factory']};
 const CN={home:'住處',pt:'路線端點',laundry:'自助洗衣',food:'餐飲',shop:'採買',pkg:'取貨點',trash:'垃圾收運',med:'醫療',learn:'學習休閒',svc:'交通服務',work:'工作地點'};
 const COL={home:'#1a73e8',pt:'#188038',laundry:'#129eaf',food:'#e37400',shop:'#4285f4',pkg:'#e52592',trash:'#5f6368',med:'#ee675c',learn:'#a142f4',svc:'#00897b',work:'#185abc'};
 const COLT={home:'#174ea6',pt:'#0d652d',laundry:'#007b83',food:'#b06000',shop:'#1967d2',pkg:'#b80672',trash:'#3c4043',med:'#c5221f',learn:'#7627bb',svc:'#00695c',work:'#174ea6'};
@@ -565,7 +572,15 @@ const RINF=new Map(),rinf=g=>{let v=RINF.get(g);if(!v){v=routeInfo(g);RINF.set(g
 const GSRC='頭份市公所垃圾車清運路線表，2026-12-16 查詢',GURL='https://www.toufen.gov.tw/News_Content.aspx?n=3027&s=958327';
 P.forEach(p=>{if(p.gs){p.src=GSRC;p.url=GURL}});
 const DAYSET=new Set(['xtl','yian','hilife','mjc','px','mkt','lib','wg','gspot','spx1','fami','megapx']);
-const walkMin=d=>Math.max(1,Math.round(d*1.3/75));
+/* 步行資料：速度與步長取自 iPhone 健康 App（2026-12-21），身高用來估算邁開步伐時的步長 */
+const WLK=Object.assign({sp:3.6,st:57,ht:183,ring:true},store.get('tf7-walk',{}));
+const WMIN=10,DETOUR=1.25,num=(v,d,a,b)=>{v=parseFloat(v);return v>=a&&v<=b?v:d};
+const wkV=()=>num(WLK.sp,3.6,1,9)*1000/60,wkSt=()=>num(WLK.st,57,20,130)/100,wkHt=()=>num(WLK.ht,183,100,230);
+/* 邁開步伐：步頻不變，步長換成身高 × 0.415 的常用估算值；比現在的步長短就不畫 */
+const wkV2=()=>{const s2=wkHt()*.00415;return s2>wkSt()*1.05?wkV()/wkSt()*s2:0};
+const wkDist=p=>{const e=PR['home>'+p.id];return e&&e.foot?e.foot.d:p.d*DETOUR};
+const wkMin=p=>Math.max(1,Math.round(wkDist(p)/wkV())),wkIn=p=>p.id!=='home'&&wkDist(p)<=wkV()*WMIN;
+const walkMin=d=>Math.max(1,Math.round(d*DETOUR/wkV()));
 const fmtD=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km';
 
 /* ---------- 狀態 ---------- */
@@ -576,7 +591,7 @@ if(!store.get('tf7-base',0)){S.rot=BASE_ROT;store.set('tf7-base',1)}
 const TABS=['explore','routes','daily','gear','rental'];
 let tab={places:'explore',day:'daily',trash:'daily',check:'rental',budget:'rental'}[store.get('tf3-tab','explore')]||store.get('tf3-tab','explore');
 if(!TABS.includes(tab))tab='explore';
-const inCat=p=>S.cat==='all'||(S.cat==='day'?DAYSET.has(p.id):S.cat==='pkg'?(p.c==='pkg'||p.pk):p.c===S.cat);
+const inCat=p=>S.cat==='all'||(S.cat==='w10'?wkIn(p):S.cat==='day'?DAYSET.has(p.id):S.cat==='pkg'?(p.c==='pkg'||p.pk):p.c===S.cat);
 const match=p=>{if(!S.q)return inCat(p);const k=S.q.toLowerCase();return (p.n+p.a+p.note+CN[p.c]).toLowerCase().includes(k)};
 
 /* ---------- 地圖 ---------- */
@@ -587,7 +602,7 @@ const natLay=()=>mq.matches?'wide':'narrow';
 root.dataset.layout=forced==='auto'?natLay():forced;
 const wide={get matches(){return root.dataset.layout==='wide'}};
 const lp=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/(r.width||1),y:(e.clientY-r.top)*Hh/(r.height||1)}};
-let W=0,Hh=0,DPR=1,topPad=112,botPad=0,CY=0,hits=[],bhits=[];
+let W=0,Hh=0,DPR=1,topPad=112,botPad=0,CY=0,hits=[],bhits=[],WKL=[];
 let osDark=matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark=()=>false;
 const PALS={
@@ -688,6 +703,8 @@ function render(){
   if(S.z>=1.5){cx.lineCap='butt';cx.strokeStyle='#fff';cx.lineWidth=Math.max(3,3.2*S.z);cx.setLineDash([Math.max(1.2,.55*S.z),Math.max(1.6,.8*S.z)]);cx.beginPath();X.cx.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);cx.lineCap='round'}
   cx.strokeStyle=pal.rail;cx.lineWidth=3;cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();
   cx.strokeStyle=pal.land;cx.lineWidth=1.5;cx.setLineDash([7,7]);cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);
+  if(WLK.ring&&!NAV.g&&!NAV.loading&&!S.route&&!CMP()){const p=proj(0,0,0),ring=(v,dash)=>{const r=v*WMIN/DETOUR*S.z;cx.beginPath();cx.ellipse(p[0],p[1],r,r*S.tilt,0,0,7);if(!dash){cx.fillStyle='rgba(255,211,51,.07)';cx.fill()}cx.strokeStyle='#d9480f';cx.lineWidth=dash?1.5:2.5;cx.setLineDash(dash?[7,7]:[]);cx.globalAlpha=dash?.75:1;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;return r*S.tilt};
+    WKL=[[ring(wkV()),`走路 ${WMIN} 分｜${Math.round(wkV()*WMIN)} m`,p[0],p[1]]];const v2=wkV2();if(v2)WKL.push([ring(v2,1),`邁開步伐 ${WMIN} 分`,p[0],p[1]])}else WKL=[];
   if(NAV.g)navLine();else if(S.route){const g=S.route[S.rmode].g,bk=S.rmode==='bike';
     cx.strokeStyle=bk?'#188038':'#1558d6';cx.lineWidth=9;cx.beginPath();poly(g,0);cx.stroke();
     cx.strokeStyle=bk?'#34a853':'#4285f4';cx.lineWidth=5.5;cx.beginPath();poly(g,0);cx.stroke();
@@ -706,6 +723,7 @@ function render(){
   const FT='"Google Sans Flex","Noto Sans TC",Roboto,sans-serif';
   cx.font='500 12px '+FT;cx.textAlign='center';cx.textBaseline='middle';
   const occ=[],free=b=>!occ.some(o=>!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
+  WKL.forEach((k,i)=>{const [ry,t,x,y0]=k;cx.font=(i?'500 12px ':'700 13px ')+FT;const y=y0-ry,w=cx.measureText(t).width/2+8;k[4]=y<topPad+4||y>Hh-botPad?0:w;if(k[4])occ.push([x-w,y-10,x+w,y+10])});
   cx.font='500 13px '+FT;
   G.l.forEach(([t,x,y,cl],i)=>{const hp=t==='中央路';if(hp&&S.z>=.7)t='中央路・人本道路';if((cl>3&&S.z<.9)||(cl>2&&S.z<.4))return;const p=proj(x,y,0);if(p[0]<0||p[0]>W||p[1]<topPad-30||p[1]>Hh)return;
     const d=LDIR[i];let an=0;if(d){const q=proj(x+d[0]*20,y+d[1]*20,0);an=Math.atan2(q[1]-p[1],q[0]-p[0]);if(an>Math.PI/2)an-=Math.PI;else if(an<-Math.PI/2)an+=Math.PI}
@@ -732,6 +750,8 @@ function render(){
     if(cur){cx.font='700 13px '+FT;cx.textAlign='left';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(s.lm.n,q[0]+12,q[1]);cx.fillStyle='#b06000';cx.fillText(s.lm.n,q[0]+12,q[1])}});
   if(NAV.g)NAV.hz.forEach(h=>{const q=proj(h.x,h.y,0);cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],10,0,7);cx.fill();cx.fillStyle='#d93025';cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.fill();
     cx.save();cx.translate(q[0]-6,q[1]-6.6);cx.scale(.5,.5);cx.fillStyle='#fff';cx.fill(p2('warning'));cx.restore()});
+  /* 生活圈標籤畫在圖釘之上 */
+  cx.textAlign='center';cx.textBaseline='middle';WKL.forEach(([ry,t,x,y0,w],i)=>{if(!w)return;const y=y0-ry;cx.font=(i?'500 12px ':'700 13px ')+FT;cx.fillStyle='#fff';cx.strokeStyle='#d9480f';cx.lineWidth=i?1:1.5;cx.beginPath();cx.roundRect(x-w,y-10,w*2,20,10);cx.fill();cx.stroke();cx.fillStyle='#b23a08';cx.fillText(t,x,y+.5)});
   drawMe();
   $('#needle').style.transform=`rotate(${-S.rot}rad)`;
   $('#tilt').textContent=flat?'3D':'2D';
@@ -782,7 +802,7 @@ $('#zin').onclick=()=>animTo({z:clampZ(S.z*1.6)});
 $('#zout').onclick=()=>animTo({z:clampZ(S.z/1.6)});
 $('#gohome').onclick=()=>{GPS.follow=false;gpsUI();if(NAV.on)animTo({x:0,y:0,z:1.3});else{select('home',false);animTo({x:0,y:0,z:1.3})}};
 $('#tilt').onclick=()=>animTo({tilt:S.tilt>.98?.58:1});
-$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="background:#fbd3cf"></i>易肇事路段</div><div class="lr"><i style="background:#f5aaa3"></i>事故特別多的路段</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；約 60 公尺內 4 件以上標淡紅，7 件以上加深</small>`;
+$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="background:#fbd3cf"></i>易肇事路段</div><div class="lr"><i style="background:#f5aaa3"></i>事故特別多的路段</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lr"><i style="background:rgba(255,211,51,.25);box-shadow:0 0 0 2px #d9480f"></i>走路 10 分鐘可到</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；約 60 公尺內 4 件以上標淡紅，7 件以上加深</small>`;
 $('#lgb').onclick=()=>{const e=$('#lgd'),b=$('#lgb');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',e.hidden?'false':'true')};
 $('#hm').onclick=()=>locate();
 $('#compass').onclick=()=>animTo({rot:BASE_ROT+Math.round((S.rot-BASE_ROT)/(2*Math.PI))*2*Math.PI});
@@ -860,7 +880,7 @@ const m2ll=(x,y)=>[H[0]+y/ER*180/Math.PI,H[1]+x/(ER*KC)*180/Math.PI];
 const GPS={on:false,wait:false,id:null,x:0,y:0,acc:0,hd:null,follow:false,err:'',waiters:[]};
 const NAV={on:false,loading:false,dest:null,from:null,mode:'foot',voice:true,g:null,cum:null,steps:[],dist:0,dur:0,prog:0,seg:0,px:0,py:0,hd:null,si:1,sim:null,said:{},off:0,last:0,fb:false,arr:false,wl:null,origin:'',tok:0,emb:false,hz:[],hzc:null,inf:{tot:0,hot:0,mw:0,ped:0},det:false,alt:false,mwy:false};
 {const sv=store.get('tf5-nav',{});if(['foot','bike','moto'].includes(sv.mode))NAV.mode=sv.mode;if(sv.voice===false)NAV.voice=false}
-const PROF={foot:['routed-foot','步行','directions_walk',1.35,'walking'],moto:['routed-car','機車','two_wheeler',25/3.6,'two-wheeler'],bike:['routed-bike','腳踏車','directions_bike',4.2,'bicycling']};
+const PROF={foot:['routed-foot','步行','directions_walk',wkV()/60,'walking'],moto:['routed-car','機車','two_wheeler',25/3.6,'two-wheeler'],bike:['routed-bike','腳踏車','directions_bike',4.2,'bicycling']};
 const TH={foot:[50,12],bike:[120,25],moto:[200,40]};
 const MOD={left:'左轉',right:'右轉','slight left':'靠左前進','slight right':'靠右前進','sharp left':'向左急轉','sharp right':'向右急轉',straight:'直走',uturn:'迴轉'};
 const TI={left:'turn_left',right:'turn_right','slight left':'turn_slight_left','slight right':'turn_slight_right','sharp left':'turn_sharp_left','sharp right':'turn_sharp_right',straight:'straight',uturn:'u_turn_left'};
@@ -881,6 +901,7 @@ function stepOf(s){const m=s.maneuver,n=s.name||'',md=MOD[m.modifier];let t,i=TI
     default:t=(md||'繼續前進')+(n?`，進入${n}`:'')}
   return {type:m.type,text:t,icon:i,len:s.distance}}
 function setRoute(g,steps,dur){const cum=[0];for(let i=2;i<g.length;i+=2)cum.push(cum[cum.length-1]+Math.hypot(g[i]-g[i-2],g[i+1]-g[i-1]));
+  if(NAV.mode==='foot')dur=cum[cum.length-1]/wkV()*60;
   const dist=cum[cum.length-1],tot=steps.reduce((a,s)=>a+s.len,0)||1;let acc=0;steps.forEach(s=>{s.at=acc/tot*dist;acc+=s.len});steps[steps.length-1].at=dist;
   Object.assign(NAV,{g,cum,dist,dur,steps,prog:0,seg:0,px:g[0],py:g[1],si:1,said:{},off:0,arr:false,hd:null});
   steps.forEach((s,i)=>{if(i===0||s.type==='arrive'){s.lm=null;return}const p=pointAt(s.at),q=pointAt(Math.max(0,s.at-14)),l=Math.hypot(p[0]-q[0],p[1]-q[1])||1;s.lm=lmAt(p[0],p[1],(p[0]-q[0])/l,(p[1]-q[1])/l)});
@@ -1053,27 +1074,40 @@ function homeCards(){
   dc('data-tab="daily"',pre?'天亮時間':'天黑時間',hm(pre?SUN.dawn:SUN.dusk),pre?'天亮前不出門':night?'已天黑，待在房內':'還有 '+(left>=60?Math.floor(left/60)+' 小時 ':'')+left%60+' 分',pre||night?'nights_stay':'wb_twilight',night||left<60)+
   (tr?dc(`data-sel="${tr.id}"`,'倒垃圾',tr.v,tr.c,'delete'):'')+
   dc('data-tab="rental" data-j="s-todo"','入住待辦',`${tn} / ${TODO.length}`,tn===TODO.length?'全部完成':`還有 ${TODO.length-tn} 項`,'flag')+
-  (kd?dc('data-tab="rental" data-j="s-ls"','重要日期',kd[0]===0?'今天':kd[0]+' 天後',kd[1].slice(5).replace('-','/')+' '+kd[2],'calendar_month'):'')+`</div>`}
+  (kd?dc('data-tab="rental" data-j="s-ls"','重要日期',kd[0]===0?'今天':kd[0]+' 天後',kd[1].slice(5).replace('-','/')+' '+kd[2],'calendar_month'):'')+`</div>`+walkCard()}
+let wkOpen=false;
+const wkSum=()=>{const d=wkV()*WMIN,n=P.filter(wkIn).length,v2=wkV2();return `<strong>${Math.round(d)} m</strong><span>約 ${Math.round(d/wkSt()).toLocaleString()} 步｜圈內 ${n} 個據點</span>`+(v2?`<span>邁開步伐（步長約 ${Math.round(wkHt()*.415)} 公分）可到 ${Math.round(v2*WMIN)} m，虛線圈</span>`:'')};
+function walkCard(){const f=(k,l,st)=>`<label>${l}<input id="wk-${k}" data-wk="${k}" type="number" inputmode="decimal" min="0" step="${st}" value="${esc(WLK[k])}"></label>`;
+  return `<p class="sec">走路 ${WMIN} 分鐘生活圈</p><div class="card wk"><div class="wks" id="wk-s">${wkSum()}</div>
+  <div class="acts"><button class="btn ${WLK.ring?'fill':'tonal'}" id="wk-ring" aria-pressed="${WLK.ring}">${ic('explore')}${WLK.ring?'隱藏圓圈':'顯示圓圈'}</button><button class="btn tonal" id="wk-list">${ic('directions_walk')}只看圈內</button><button class="btn tonal" id="wk-set" aria-expanded="${wkOpen}">${ic('build')}步行資料</button></div>
+  ${wkOpen?`<div class="lgf">${f('sp','步行速度 公里/小時','0.1')}${f('st','步長 公分','1')}${f('ht','身高 公分','1')}</div><p class="note" style="margin:4px 0 8px">預設值取自 iPhone 健康 App 2026-12-21 的讀數；數字改了，圓圈與各地點的分鐘數會跟著變</p>`:''}</div>`}
+function walkWire(){
+  if(!$('#wk-ring'))return;
+  $('#wk-ring').onclick=()=>{WLK.ring=!WLK.ring;store.set('tf7-walk',WLK);renderPane();draw()};
+  $('#wk-list').onclick=()=>{S.cat='w10';S.q='';$('#q').value='';$('#qx').classList.remove('on');S.sel=null;if(!WLK.ring){WLK.ring=true;store.set('tf7-walk',WLK)}renderChips();renderPane();{const h=$$('#pane>.sec').pop();h&&h.scrollIntoView({block:'start'})}const r=wkV()*WMIN/DETOUR;animTo({x:0,y:0,z:clampZ(Math.min(W*.42/r,Math.max(120,Hh-topPad-botPad)*.42/(r*S.tilt)))})};
+  $('#wk-set').onclick=()=>{wkOpen=!wkOpen;renderPane()};
+  $$('#pane [data-wk]').forEach(x=>{x.oninput=()=>{WLK[x.dataset.wk]=x.value;store.set('tf7-walk',WLK);PROF.foot[3]=wkV()/60;$('#wk-s').innerHTML=wkSum();draw()};x.onblur=()=>setTimeout(renderPane,0)})}
 function paneExplore(el){
   const p=S.sel&&S.sel.id!=='home'?S.sel:null;
   const list=P.filter(x=>x.id!=='home'&&x.id!==(p&&p.id)&&match(x)).sort((a,b)=>(a.closed||0)-(b.closed||0)||a.d-b.d);
   let top;
   if(p){
-    const tags=(p.core?'<span class="tg b">核心據點</span>':'')+(p.h24?'<span class="tg g">24 小時</span>':'')+(p.t?`<span class="tg">${p.t}</span>`:'')+(p.closed?'<span class="tg r">暫停開放</span>':'')+(p.tbc?'<span class="tg y">待現場確認</span>':'')+(p.night?'<span class="tg r">夜間不用</span>':'')+(p.ap?'<span class="tg y">位置約略</span>':'');
+    const tags=(wkIn(p)?`<span class="tg g">走路 ${WMIN} 分內</span>`:'')+(p.core?'<span class="tg b">核心據點</span>':'')+(p.h24?'<span class="tg g">24 小時</span>':'')+(p.t?`<span class="tg">${p.t}</span>`:'')+(p.closed?'<span class="tg r">暫停開放</span>':'')+(p.tbc?'<span class="tg y">待現場確認</span>':'')+(p.night?'<span class="tg r">夜間不用</span>':'')+(p.ap?'<span class="tg y">位置約略</span>':'');
     top=`<div class="card pc"><div class="hd"><div><h2>${esc(p.n)}</h2><p class="sup">${CN[p.c]}｜${esc(p.a)}</p></div><button class="icb" id="desel" aria-label="關閉這個地點">${ic('close')}</button></div>
-    <p style="margin-top:6px">${esc(p.note)}</p><p class="sup">直線 ${fmtD(p.d)}，步行約 ${walkMin(p.d)} 分</p>
+    <p style="margin-top:6px">${esc(p.note)}</p><p class="sup">步行 ${fmtD(wkDist(p))}，約 ${wkMin(p)} 分、${Math.round(wkDist(p)/wkSt()).toLocaleString()} 步｜直線 ${fmtD(p.d)}</p>
     <div class="acts"><button class="btn fill" data-nav="foot">${ic('directions_walk')}步行導航</button><button class="btn tonal" data-nav="moto">${ic('two_wheeler')}機車</button><button class="btn tonal" data-nav="bike">${ic('directions_bike')}腳踏車</button><button class="btn tonal" id="nav-back">${ic('home')}回租屋處</button><a class="btn outl" href="${gm(p,'walking')}" target="_blank" rel="noopener">${ic('open_in_new')}Google 地圖</a></div>
     ${tags?`<div class="tags">${tags}</div>`:''}${p.src?`<p class="note">資料來源：${esc(p.src)}${p.url?`｜<a href="${p.url}" target="_blank" rel="noopener">開啟來源</a>`:''}</p>`:''}</div>`;
   }else top=`<div class="hd"><div><h2>自強路93號</h2><p class="sup">詠康居社區｜${P.length-1} 個生活據點</p></div></div>`+(S.q?'':homeCards());
   const hdr=S.q?`「${esc(S.q)}」找到 ${list.length} 個地點`:`${p?'其他':''}${S.cat==='all'?'':CATS[S.cat][0]}地點，由近到遠`;
-  el.innerHTML=top+`<p class="sec">${hdr}</p>`+(list.length?list.map(x=>`<button class="li${x.closed?' off':''}" data-id="${x.id}">${av(x)}<span class="t"><b>${esc(x.n)}</b><span class="sup">${esc(x.note)}</span></span><span class="tr">${fmtD(x.d)}</span></button>`).join(''):`<div class="empty">找不到符合的地點<br>換個關鍵字，或清除搜尋看全部<br><button class="btn outl" id="clr" style="margin-top:12px;padding:0 20px">清除搜尋</button></div>`)+
-  `<p class="note">距離為直線距離；步行時間以 1.3 倍繞路、每分鐘 75 m 估算；標示「位置約略」的點是用門牌推算</p>`;
+  el.innerHTML=top+`<p class="sec">${hdr}</p>`+(list.length?list.map(x=>`<button class="li${x.closed?' off':''}" data-id="${x.id}">${av(x)}<span class="t"><b>${esc(x.n)}</b><span class="sup">${esc(x.note)}</span></span><span class="tr"><b>${wkMin(x)} 分</b><small>${fmtD(wkDist(x))}</small></span></button>`).join(''):`<div class="empty">找不到符合的地點<br>換個關鍵字，或清除搜尋看全部<br><button class="btn outl" id="clr" style="margin-top:12px;padding:0 20px">清除搜尋</button></div>`)+
+  `<p class="note">分鐘數依實際步行路線的距離與你的步行速度計算；地圖上的圓圈是把 10 分鐘的路程除以 1.25 倍繞路換成直線半徑，只是估算；標示「位置約略」的點是用門牌推算</p>`;
   $$('#pane .li').forEach(b=>b.onclick=()=>select(b.dataset.id,true));
   $$('#pane [data-nav]').forEach(b=>b.onclick=()=>navStart(p,b.dataset.nav));
   $('#nav-home')&&($('#nav-home').onclick=()=>navStart(byId('home'),NAV.mode));
   $('#nav-loc')&&($('#nav-loc').onclick=locate);
   $$('#pane [data-tab]').forEach(b=>b.onclick=()=>{const j=b.dataset.j;go(b.dataset.tab);$('#pane').scrollTop=0;if(SH==='peek')setSheet('half');if(j)requestAnimationFrame(()=>{const t=$('#'+j);t&&t.scrollIntoView({block:'start'})})});
   $$('#pane [data-sel]').forEach(b=>b.onclick=()=>select(b.dataset.sel,true));
+  walkWire();
   $('#nav-back')&&($('#nav-back').onclick=()=>navStart(byId('home'),NAV.mode,false,p));
   $('#desel')&&($('#desel').onclick=()=>{S.sel=null;renderPane();draw()});
   $('#clr')&&($('#clr').onclick=()=>$('#qx').click());
@@ -1094,7 +1128,7 @@ function fitG(g,k,ox){
 }
 const PAIRS=[['home','tf'],['home','zn'],['gj52','tf'],['gj52','zn'],['gj52','home']],PSEC={0:'住自強路93號',2:'住公教路52巷',4:'兩個住處之間'};
 const MVA={"o":{"n":{"cvs":3,"bank":1,"food":1,"leis":2,"med":1},"near":{"food":[473,"品粥閣"],"bank":[366,"臺灣新光商業銀行"],"cvs":[392,"全家便利商店"],"med":[492,"宏安診所"],"mart":[687,"全聯福利中心Pxmart 竹南光復"],"leis":[100,"聖福社區公園"]}},"n":{"n":{"bank":14,"food":28,"mkt":1,"med":9,"mart":2,"cvs":13,"leis":3},"near":{"bank":[127,"新竹第三信用合作社"],"food":[142,"天橋小吃"],"mkt":[169,"黃昏市場"],"med":[84,"丘小江小兒科"],"cvs":[80,"萊爾富"],"mart":[146,"家樂福超市"],"leis":[176,"上公園"]}}},MVC=[['cvs','便利商店','local_convenience_store'],['mart','超市賣場','shopping_cart'],['food','餐飲','restaurant'],['med','診所藥局','local_hospital'],['bank','銀行郵局','paid']];
-const tripMin=(r,m)=>m==='car'?Math.max(r.car.dur/60,r.car.dist/1000/25*60):r[m].dur/60,MVN={car:'騎機車',bike:'騎腳踏車',foot:'走路'};
+const tripMin=(r,m)=>m==='car'?Math.max(r.car.dur/60,r.car.dist/1000/25*60):m==='foot'?r.foot.dist/wkV():r[m].dur/60,MVN={car:'騎機車',bike:'騎腳踏車',foot:'走路'};
 const fitCmp=()=>fitG(RT('gj52',S.cmp)[S.rmode].g.concat(RT('home',S.cmp)[S.rmode].g),wide.matches?.7:.5,wide.matches?0:40);
 function moveCard(){const c=S.cmp,m=S.rmode,o=RT('gj52',c),n=RT('home',c),ob=RT(c,'gj52'),nb=RT(c,'home'),on=S.cmpOn&&!S.route;
   const dt=Math.round(tripMin(n,m))-Math.round(tripMin(o,m)),dk=(n[m].dist-o[m].dist)/1000,good=dk<-.05,bad=dk>.05;
@@ -1121,7 +1155,7 @@ function paneRoutes(el){
   <div class="seg" role="group" aria-label="交通工具"><button data-m="car" class="${S.rmode==='car'?'on':''}">${ic('two_wheeler')}機車</button><button data-m="foot" class="${S.rmode==='foot'?'on':''}">${ic('directions_walk')}步行</button><button data-m="bike" class="${S.rmode==='bike'?'on':''}">${ic('directions_bike')}腳踏車</button></div>`+moveCard()+
   PAIRS.map(([a,b],i)=>{const k=a+'-'+b,rv=S.dir[k]?1:0,r=rv?RT(b,a):RT(a,b);return (PSEC[i]?`<p class="sec">${PSEC[i]}</p>`:'')+`<div class="rc${S.route&&S.route.id===r.id?' on':''}" data-r="${r.id}" role="button" tabindex="0"><h4>${RN[r.a]}${ic('chevron_right')}${RN[r.b]}</h4>
    <div class="seg dir" role="group" aria-label="方向"><button data-dir="${k}:0" class="${rv?'':'on'}">往 ${RN[b]}</button><button data-dir="${k}:1" class="${rv?'on':''}">往 ${RN[a]}</button></div>
-   <div class="tm"><div><b>${motoMin(r)} 分</b><span>${ic('two_wheeler')}${(r.car.dist/1000).toFixed(1)} km</span></div><div><b>${Math.round(r.foot.dur/60)} 分</b><span>${ic('directions_walk')}${(r.foot.dist/1000).toFixed(1)} km</span></div><div><b>${Math.round(r.bike.dur/60)} 分</b><span>${ic('directions_bike')}${(r.bike.dist/1000).toFixed(1)} km</span></div></div>
+   <div class="tm"><div><b>${motoMin(r)} 分</b><span>${ic('two_wheeler')}${(r.car.dist/1000).toFixed(1)} km</span></div><div><b>${Math.round(r.foot.dist/wkV())} 分</b><span>${ic('directions_walk')}${(r.foot.dist/1000).toFixed(1)} km</span></div><div><b>${Math.round(r.bike.dur/60)} 分</b><span>${ic('directions_bike')}${(r.bike.dist/1000).toFixed(1)} km</span></div></div>
    <div class="tags" style="margin:0 0 12px">${safeTags(rinf(r[S.rmode].g),S.rmode==='car'?'moto':S.rmode)}</div>
    <div class="acts" style="margin-top:0"><button class="btn fill" data-nv="moto">${ic('two_wheeler')}機車導航</button><button class="btn tonal" data-nv="foot">${ic('directions_walk')}步行導航</button><button class="btn tonal" data-nv="bike">${ic('directions_bike')}腳踏車導航</button><a class="btn outl" href="${gmr(r,S.rmode==='bike'?'bicycling':S.rmode==='foot'?'walking':'two-wheeler')}" target="_blank" rel="noopener">${ic('open_in_new')}Google 地圖</a></div></div>`}).join('')+
   `<p class="note">路線由 OpenStreetMap 路網計算，避開高速公路與快速道路，繞路不多時改走事故較少的路；淡紅色路面是易肇事路段（警政署 ${X.meta.period}有人受傷的事故）；機車時間以市區均速 25 km/h 估算，紅燈多時會更久；公教路52巷在地圖上的位置是推算的；開了定位時，導航會從你現在的位置出發</p>`;
@@ -1266,7 +1300,7 @@ const LOGT=[
  {k:'fix',i:'build',t:'維修',f:[{k:'what',l:'項目',w:1,ph:'例如：冷氣漏水'},{k:'st',l:'狀態',o:['待處理','處理中','完成']},{k:'done',l:'完成日',d:1}],s:e=>`${e.what||'未填項目'}｜${e.st}${e.done?'｜'+e.done+' 完成':''}`},
  {k:'rate',i:'star',t:'評價',f:[{k:'sc',l:'滿意度',o:['5 很滿意','4','3 普通','2','1 想搬']},{k:'stay',l:'續住意願',o:['續住','觀望','想搬']}],s:e=>`滿意度 ${String(e.sc).slice(0,1)}｜${e.stay}`}];
 const LEASE=[{k:'from',l:'起租日',d:1},{k:'to',l:'到期日',d:1},{k:'dep',l:'押金 元',n:1},{k:'memo',l:'備註',w:1,ph:'續約、退租通知期限等'}];
-const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease','tf6-todo'];
+const BKEYS=['tf-gear','tf-checks','tf-budget','tf6-ev','tf6-log','tf6-lease','tf6-todo','tf7-walk'];
 const CHECKS=['房內有偵煙器','走廊有滅火器','除了電梯還有逃生樓梯','洗衣機是房內還是公用','可不可以開伙','管理費是否含在 9,200','電費計價方式與每度價格','房間面馬路還是背面','網路速度實測','冷氣、熱水器實際運作','門鎖與大門門禁','押金金額與退還條件','確認房內用餐及熱水壺、微波爐、電鍋的使用規定','確認公共垃圾區、廚餘分類及清運時間','確認適用的垃圾車停靠點及時段','確認有線網路與桌椅配置','確認逃生樓梯可通往戶外且不受店面限制','氣密窗關緊後車聲實測（白天、夜間各一次）','白天實際走一次到上地標定點','樓梯與走廊照明是否充足','房內門口、床邊位置可裝感應燈','詠康居住戶規約中房客要遵守的規定','管委會報修、噪音反映的窗口與公告欄位置'];
 const FIELDS=[{k:'rent',l:'租金',t:'num',v:9200,u:'元'},{k:'kwh',l:'每月用電',t:'range',v:120,min:30,max:400,step:10,u:'度'},{k:'rate',l:'電價',t:'range',v:3.8,min:2.8,max:4.8,step:.1,u:'元/度'},{k:'wash',l:'洗衣次數',t:'range',v:4,min:0,max:12,step:1,u:'次/月'},{k:'washFee',l:'每次洗加烘',t:'num',v:100,u:'元'},{k:'fuel',l:'機車油錢',t:'num',v:300,u:'元/月'},{k:'food',l:'每日餐費',t:'range',v:250,min:100,max:600,step:10,u:'元'},{k:'tel',l:'電信費',t:'num',v:2798,u:'元/月'},{k:'daily',l:'日用品',t:'num',v:800,u:'元/月'},{k:'moto',l:'機車保養攤提',t:'num',v:500,u:'元/月'},{k:'med',l:'醫療與雜支',t:'num',v:500,u:'元/月'},{k:'fun',l:'娛樂與訂閱',t:'num',v:1500,u:'元/月'},{k:'rsv',l:'設備汰換準備金',t:'num',v:1000,u:'元/月'},{k:'inc',l:'月收入，選填',t:'num',v:0,u:'元'}];
 function paneRental(el){
@@ -1325,7 +1359,7 @@ const PANES={explore:paneExplore,routes:paneRoutes,daily:paneDaily,gear:paneGear
 /* 把連續的列包成白色卡片；標題、按鈕列與已經是卡片的區塊留在灰底上 */
 const SOLO='.hd,h3,.sec,.acts,.seg,.mv,.rc,.tot,.tiles,.note,.warn,.hint,.ok,.empty,.qa,.dyn,.card';
 function cardify(el){let c=null;[...el.children].forEach(n=>{if(n.matches(SOLO)){c=null;return}if(!c){c=document.createElement('div');c.className='card';el.insertBefore(c,n)}c.appendChild(n)})}
-function renderPane(){const el=$('#pane'),a=document.activeElement;if(a&&el.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&(tab==='rental'||tab==='gear'))return;const y=el.scrollTop;PANES[tab](el);cardify(el);el.scrollTop=y}
+function renderPane(){const el=$('#pane'),a=document.activeElement;if(a&&el.contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&(tab==='rental'||tab==='gear'||tab==='explore'))return;const y=el.scrollTop;PANES[tab](el);cardify(el);el.scrollTop=y}
 
 /* ---------- 啟動 ---------- */
 const hot=window.claude?.hot;
