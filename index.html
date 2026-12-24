@@ -34,6 +34,44 @@ a{color:var(--pr);text-decoration:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;min-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- 戰術地圖外觀 ---------- */
+#tfx,#thud{display:none}
+:root[data-tac]{color-scheme:dark;--bg:#0d0e0b;--sf:#171813;--sc:#20211b;--sch:#2a2b23;--on:#d9d4bd;--onv:#a39f8a;--ol:#7d7a69;--olv:#37382e;--dash:#3c3d33;--ink:#d9d4bd;--ye:#d2b24c;--or:#ff8a4c;--pr:#f0914f;--onpr:#14150f;--prc:#3a3420;--onprc:#ead9a0;--blc:#1d2a3c;--onblc:#b3ccf2;
+--e1:0 0 0 1px #45463a;--e2:0 0 0 1px #56574a,0 10px 28px rgba(0,0,0,.55)}
+:root[data-tac] #tfx{display:block;position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 85% 75% at 50% 42%,transparent 52%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px)}
+:root[data-tac] #thud{display:block;position:absolute;left:8px;bottom:calc(var(--sh,0px) + 21px);z-index:1;font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#cfc9ae;text-shadow:0 0 3px #000,0 0 1px #000;white-space:pre;transition:bottom .25s,opacity .2s}
+:root[data-tac][data-sh=full] #thud{opacity:0}
+:root[data-tac][data-layout=wide] #thud{bottom:23px}
+:root[data-tac] .attr{color:#a39f8a;text-shadow:0 0 3px #000}
+:root[data-tac] *,:root[data-tac] *::before,:root[data-tac] *::after{border-radius:2px!important}
+:root[data-tac] #lgd .lr i[style*="50%"],:root[data-tac] .vn,:root[data-tac] input[type=radio]{border-radius:50%!important}
+:root[data-tac] .fill{color:#14150f}
+:root[data-tac] .fill .ic{color:#14150f}
+:root[data-tac] .chip.on,:root[data-tac] .seg .on{background:#d9d4bd;color:#14150f}
+:root[data-tac] .chip.on .ic{color:#14150f}
+:root[data-tac] .fab.on,:root[data-tac] .fab.big.on{background:var(--ye);color:#14150f}
+:root[data-tac] #nb{background:#0c0d0a;box-shadow:var(--e2)}
+:root[data-tac] #nb,:root[data-tac] #nb .nbt>span,:root[data-tac] #nb small{color:#d9d4bd}
+:root[data-tac] .nbt em.hz,:root[data-tac] .btn.err,:root[data-tac] .warn{background:#4d1712;color:#ffb8ad}
+:root[data-tac] .nbt em.hz .ic,:root[data-tac] .btn.err .ic,:root[data-tac] .warn .ic{color:#ffb8ad}
+:root[data-tac] .card .tonal,:root[data-tac] .rc .tonal,:root[data-tac] .mv .tonal{background:#262720}
+:root[data-tac] .outl{border-color:#56574a}
+:root[data-tac] .tg{background:#2e2f26;color:#d9d4bd}
+:root[data-tac] #lgd .lr i{box-shadow:0 0 0 1px #56574a}
+:root[data-tac] h1,:root[data-tac] h2,:root[data-tac] .sec{letter-spacing:.04em}
+:root[data-tac] #mapw{background:#1d1e12}
+:root[data-tac] .card .seg,:root[data-tac] .rc .seg,:root[data-tac] .mv .seg{background:#262720}
+:root[data-tac] .rc.on{background:#2c2a1a}
+:root[data-tac] .hint{background:#2e2f26}
+:root[data-tac] .qa button:active,:root[data-tac] .dc:active{background:#262720}
+:root[data-tac] #nav .cap{background:#171813;box-shadow:var(--e2)}
+:root[data-tac] #nav button{color:#a39f8a}
+:root[data-tac] #nav .on{background:#d9d4bd;color:#14150f;box-shadow:none}
+:root[data-tac] .ok{color:#9be3ae}
+:root[data-tac] .dy.td,:root[data-tac] .dy.td *,:root[data-tac] #back,:root[data-tac] #ed button{color:#14150f}
+:root[data-tac] .cb:checked{border-color:var(--ye)}
+:root[data-tac] #snack{background:#d9d4bd;color:#14150f}
 </style>
 </head>
 <body>
@@ -117,7 +155,7 @@ a{color:var(--pr);text-decoration:none}
 .attr{position:absolute;left:8px;bottom:calc(var(--sh,0px) + 4px);font-size:11px;color:light-dark(#5f6368,#9aa5b4);z-index:1;transition:bottom .25s;text-shadow:0 0 3px light-dark(#fff,#242f3e)}
 </style>
 <div id="mapw">
-  <canvas id="cv" aria-label="2.5D 街區地圖，可拖曳、縮放與旋轉"></canvas>
+  <canvas id="cv" aria-label="2.5D 街區地圖，可拖曳、縮放與旋轉"></canvas><div id="tfx" aria-hidden="true"></div>
   <div class="top">
     <div id="nb" hidden><span class="nbi" id="nbi"></span><div class="nbt"><b id="nbd"></b><span id="nbx"></span><em id="nbl" hidden></em><em id="nbh" class="hz" hidden></em><small id="nbr"></small></div><button id="nbe" type="button" aria-label="結束導航"><i data-ic="close"></i></button></div>
     <div id="ed" hidden><span>拖曳藍色路線改道，點圓點移除</span><button id="edx" type="button">完成</button></div>
@@ -139,7 +177,7 @@ a{color:var(--pr);text-decoration:none}
   </div>
   <div id="lgd" hidden></div>
   <div id="snack" role="status" aria-live="polite"></div>
-  <div class="attr">地圖資料 © OpenStreetMap 貢獻者</div>
+  <div id="thud" aria-hidden="true"></div><div class="attr">地圖資料 © OpenStreetMap 貢獻者</div>
 </div>
 
 <style>
@@ -681,8 +719,12 @@ const lp=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/(
 let W=0,Hh=0,DPR=1,topPad=112,botPad=0,CY=0,hits=[],bhits=[],WKL=[],nhits=[];
 let osDark=matchMedia('(prefers-color-scheme: dark)').matches;
 const isDark=()=>false,hm_=d=>hm(d);
+/* 戰術地圖：深色、去飽和的軍用圖外觀；可在圖例裡切回一般地圖 */
+let TAC=store.get('tf10-tac',true)!==false;if(TAC)root.dataset.tac='1';
+const TB='#e4dfc8',TD='#14150f';
 const PALS={
  l:{land:'#f6f6f5',road:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],cas:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],water:'#a9dcf2',park:'#cfeccd',b:'#dfe3e7',bw:['#c9ced4','#bcc2c9'],txt:'#42526a',halo:'#fff',fog:'rgba(246,246,245,',rail:'#c4c4c4'},
+ t:{land:'#f6f6f5',road:['#4f5661','#5b626d','#69707a','#787e87','#878c94','#969ba2'],cas:['#3d434d','#474d58','#555b65','#646a73','#747980','#858a91'],water:'#9aa3a9',park:'#b9c4b9',b:'#dfe3e7',bw:['#c9ced4','#bcc2c9'],txt:'#d8d2b8',halo:'#12130e',fog:'rgba(18,19,14,',rail:'#c4c4c4'},
  d:{land:'#242f3e',road:['#746855','#45505f','#414c5a','#3c4654','#38414e','#333c49'],cas:['#1f2835','#1c2530','#1c2530','#1c2530','#1e2733','#202936'],water:'#17263c',park:'#263c3f',b:'#323d4d',bw:['#2a3443','#232c39'],txt:'#9aa5b4',halo:'#1c2530',fog:'rgba(36,47,62,',rail:'#56606e'}};
 const RW=[9,8,6.5,5,3.4,2.2];
 const ROADS=[[],[],[],[],[],[]];G.r.forEach(a=>ROADS[a[0]].push(a));
@@ -876,6 +918,18 @@ function navSigns(){tsign=null;if(!NAV.g||NAV.loading||NAV.arr)return;const flat
     if(t){cx.fillStyle='#fff';cx.fillText(t,q[0]+r+4,(y0+top)/2+.5,150)}cx.globalAlpha=1;
     if(cur)tsign=[x0,y0,x1,top,s]}
   cx.restore()}
+/* 戰術地圖的座標格線：格子大小跟著縮放換，角落寫分區代號 */
+function tacGrid(){const c=[unproj(0,topPad),unproj(W,topPad),unproj(0,Hh),unproj(W,Hh)],x0=Math.min(...c.map(p=>p[0])),x1=Math.max(...c.map(p=>p[0])),y0=Math.min(...c.map(p=>p[1])),y1=Math.max(...c.map(p=>p[1]));
+  const sp=S.z>=1.1?100:S.z>=.3?500:S.z>=.12?1000:5000,nx=Math.ceil((x1-x0)/sp),ny=Math.ceil((y1-y0)/sp);if(nx>40||ny>60)return;
+  const gx0=Math.floor(x0/sp)*sp,gy0=Math.floor(y0/sp)*sp,ln=(ax,ay,bx,by,k)=>{const p=proj(ax,ay,0),q=proj(bx,by,0);cx.strokeStyle=k?'rgba(228,223,200,.42)':'rgba(228,223,200,.2)';cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()};
+  cx.save();cx.lineWidth=1;cx.lineCap='butt';
+  for(let x=gx0;x<=x1+sp;x+=sp)ln(x,y0-sp,x,y1+sp,Math.round(x/sp)%5===0);
+  for(let y=gy0;y<=y1+sp;y+=sp)ln(x0-sp,y,x1+sp,y,Math.round(y/sp)%5===0);
+  if(sp*S.z>=70){cx.font='600 10px ui-monospace,Menlo,Consolas,monospace';cx.textAlign='left';cx.textBaseline='top';cx.fillStyle='rgba(228,223,200,.8)';const A=n=>{n=((n%676)+676)%676;return String.fromCharCode(65+Math.floor(n/26))+String.fromCharCode(65+n%26)};
+    for(let x=gx0;x<=x1;x+=sp)for(let y=gy0;y<=y1+sp;y+=sp){const p=proj(x,y,0);if(p[0]<-30||p[0]>W||p[1]<topPad||p[1]>Hh)continue;cx.fillText(A(Math.round(x/sp)+338)+' '+String(((Math.round(y/sp)%1000)+1000)%1000).padStart(3,'0'),p[0]+4,p[1]+3)}}
+  cx.restore()}
+function tacHud(){const e=$('#thud');if(!e)return;if(!TAC){if(e.textContent)e.textContent='';return}const l=m2ll(S.x,S.y),b=Math.round(((S.rot*180/Math.PI)%360+360)%360)%360,t=`N ${l[0].toFixed(5)}  E ${l[1].toFixed(5)}  方位 ${String(b).padStart(3,'0')}`;if(e.textContent!==t)e.textContent=t}
+function setTac(on){TAC=!!on;store.set('tf10-tac',TAC);if(TAC)root.dataset.tac='1';else delete root.dataset.tac;const b=$('#tac-b');if(b){b.setAttribute('aria-pressed',TAC);b.lastChild.textContent='戰術地圖：'+(TAC?'開':'關')}draw()}
 let tsign=null;
 function signs(vis,occ,free,FT,kz,pinN){
   if(S.z<.8)return;const c=[];
@@ -888,14 +942,14 @@ function signs(vis,occ,free,FT,kz,pinN){
     if(!txt||!free(bx)){bx=[x-r-1,y-r-1,x+r+1,y+r+1];txt=false;if(!free(bx))continue}
     occ.push(bx);k++;
     cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,yr);cx.lineTo(x,y);cx.stroke();
-    if(txt)plate(bx[0],bx[1],bx[2],bx[3],'#fff',col,r+3);else{cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r+1.2,0,7);cx.fill()}
+    if(txt)plate(bx[0],bx[1],bx[2],bx[3],TAC?'#191a14':'#fff',col,TAC?3:r+3);else{cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r+1.2,0,7);cx.fill()}
     cx.fillStyle=col;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     const t=r*1.35;cx.save();cx.translate(x-t/2,y-t/2);cx.scale(t/24,t/24);cx.fillStyle='#fff';cx.fill(p2(BI[b.k]));cx.restore();
-    if(txt){cx.fillStyle=col;cx.fillText(b.n,x+r+4,y+.5)}
+    if(txt){cx.fillStyle=TAC?TB:col;cx.fillText(b.n,x+r+4,y+.5)}
     bhits.push([bx[0],bx[1],bx[2],bx[3],b])}
 }
 function render(){
-  const dk=isDark(),pal=dk?PALS.d:PALS.l;
+  const dk=isDark(),pal=TAC?PALS.t:dk?PALS.d:PALS.l;
   CY=topPad+(Hh-topPad-botPad)*.55;
   cx.setTransform(DPR,0,0,DPR,0,0);cx.lineJoin=cx.lineCap='round';
   cx.fillStyle=pal.land;cx.fillRect(0,0,W,Hh);
@@ -911,12 +965,12 @@ function render(){
   /* 人本道路、行人徒步區、推薦走的路口、人行道、行穿線 */
   cx.strokeStyle='#dff3e4';cx.lineWidth=RW[5]*zr;cx.beginPath();X.pd.forEach(a=>poly(a,0));cx.stroke();
   cx.strokeStyle='#cfeeda';cx.lineWidth=RW[3]*zr;cx.beginPath();X.pm.forEach(a=>poly(a,0));cx.stroke();
-  rhits=[];if(S.z>=.12){const R=Math.max(7,15*S.z);cx.fillStyle='rgba(255,236,140,.88)';cx.strokeStyle='#e6c229';cx.lineWidth=1;REC.forEach(r=>{const p=proj(r[0],r[1],0);if(p[0]<-R||p[0]>W+R||p[1]<-R||p[1]>Hh+R)return;cx.beginPath();cx.ellipse(p[0],p[1],R,R*S.tilt,0,0,7);cx.fill();cx.stroke();rhits.push([p[0],p[1],R,r])})}
+  const gA=()=>{rhits=[];if(S.z>=.12){const R=Math.max(7,15*S.z);cx.fillStyle=TAC?'rgba(255,214,90,.2)':'rgba(255,236,140,.88)';cx.strokeStyle='#e6c229';cx.lineWidth=TAC?1.5:1;REC.forEach(r=>{const p=proj(r[0],r[1],0);if(p[0]<-R||p[0]>W+R||p[1]<-R||p[1]>Hh+R)return;cx.beginPath();cx.ellipse(p[0],p[1],R,R*S.tilt,0,0,7);cx.fill();cx.stroke();rhits.push([p[0],p[1],R,r])})}};if(!TAC)gA();
   if(S.z>=1){cx.strokeStyle='#8fcfa2';cx.lineWidth=Math.max(1.2,1.3*zr);cx.beginPath();X.sw.forEach(a=>poly(a,0));cx.stroke()}
   if(S.z>=1.5){cx.lineCap='butt';cx.strokeStyle='#fff';cx.lineWidth=Math.max(3,3.2*S.z);cx.setLineDash([Math.max(1.2,.55*S.z),Math.max(1.6,.8*S.z)]);cx.beginPath();X.cx.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);cx.lineCap='round'}
   cx.strokeStyle=pal.rail;cx.lineWidth=3;cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();
   cx.strokeStyle=pal.land;cx.lineWidth=1.5;cx.setLineDash([7,7]);cx.beginPath();G.rl.forEach(a=>poly(a,0));cx.stroke();cx.setLineDash([]);
-  if(WLK.ring&&!NAV.g&&!NAV.loading&&!S.route&&!CMP()){const p=proj(0,0,0),ring=(v,dash)=>{const r=v*WMIN/DETOUR*S.z;cx.beginPath();cx.ellipse(p[0],p[1],r,r*S.tilt,0,0,7);if(!dash){cx.fillStyle='rgba(255,211,51,.07)';cx.fill()}cx.strokeStyle='#d9480f';cx.lineWidth=dash?1.5:2.5;cx.setLineDash(dash?[7,7]:[]);cx.globalAlpha=dash?.75:1;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;return r*S.tilt};
+  const gB=()=>{if(WLK.ring&&!NAV.g&&!NAV.loading&&!S.route&&!CMP()){const p=proj(0,0,0),ring=(v,dash)=>{const r=v*WMIN/DETOUR*S.z;cx.beginPath();cx.ellipse(p[0],p[1],r,r*S.tilt,0,0,7);if(!dash){cx.fillStyle='rgba(255,211,51,.07)';cx.fill()}cx.strokeStyle='#d9480f';cx.lineWidth=dash?1.5:2.5;cx.setLineDash(dash?[7,7]:[]);cx.globalAlpha=dash?.75:1;cx.stroke();cx.setLineDash([]);cx.globalAlpha=1;return r*S.tilt};
     WKL=[[ring(wkV()),`走路 ${WMIN} 分｜${Math.round(wkV()*WMIN)} m`,p[0],p[1]]];const v2=wkV2();if(v2)WKL.push([ring(v2,1),`邁開步伐 ${WMIN} 分`,p[0],p[1]])}else WKL=[];
   if(NAV.g)navLine();else if(S.route){const g=S.route[S.rmode].g,bk=S.rmode==='bike';
     cx.strokeStyle=bk?'#188038':'#1558d6';cx.lineWidth=9;cx.beginPath();poly(g,0);cx.stroke();
@@ -926,12 +980,13 @@ function render(){
     [[o,'#b06000','#f29900'],[n,'#1558d6','#4285f4']].forEach(([g,a,b])=>{cx.strokeStyle=a;cx.lineWidth=9;cx.beginPath();poly(g,0);cx.stroke();cx.strokeStyle=b;cx.lineWidth=5.5;cx.beginPath();poly(g,0);cx.stroke()});
   }else if(S.sel&&S.sel.id!=='home'){
     const pw=PR['home>'+S.sel.id];cx.strokeStyle='#4285f4';cx.lineWidth=5;cx.setLineDash([.1,11]);cx.beginPath();if(pw&&pw.foot)poly(pw.foot.g,0);else{const a=proj(0,0,0),b=proj(S.sel.x,S.sel.y,0);cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1])}cx.stroke();cx.setLineDash([]);
-  }
+  }};if(!TAC)gB();
   /* 車道線 */
   if(S.z>=1.25){cx.lineCap='butt';cx.strokeStyle='rgba(255,255,255,.75)';cx.lineWidth=Math.max(1,.45*S.z);cx.setLineDash([4*S.z,6*S.z]);cx.beginPath();for(const cl of[0,1,2])ROADS[cl].forEach(a=>poly(a,1));cx.stroke();cx.setLineDash([]);cx.lineCap='round'}
   /* 騎車禁區的路面 */
-  if(S.z>=.3)BAN.forEach(b=>{const pl=()=>{cx.beginPath();for(let i=0;i<b.g.length;i+=2){const q=proj(b.g[i],b.g[i+1],0);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}};
-    cx.strokeStyle='rgba(217,48,37,.3)';cx.lineWidth=Math.max(8,13*S.z);pl();cx.stroke();cx.strokeStyle='#d93025';cx.lineWidth=2.5;cx.setLineDash([6,6]);pl();cx.stroke();cx.setLineDash([])});
+  const gC=()=>{if(S.z>=.3)BAN.forEach(b=>{const pl=()=>{cx.beginPath();for(let i=0;i<b.g.length;i+=2){const q=proj(b.g[i],b.g[i+1],0);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}};
+    cx.strokeStyle='rgba(217,48,37,.3)';cx.lineWidth=Math.max(8,13*S.z);pl();cx.stroke();cx.strokeStyle='#d93025';cx.lineWidth=2.5;cx.setLineDash([6,6]);pl();cx.stroke();cx.setLineDash([])});};if(!TAC)gC();
+  if(TAC){cx.save();cx.globalCompositeOperation='difference';cx.fillStyle='#fff';cx.fillRect(0,0,W,Hh);cx.globalCompositeOperation='color';cx.fillStyle='#8f8a5c';cx.fillRect(0,0,W,Hh);cx.globalCompositeOperation='lighten';cx.fillStyle='#3f4233';cx.fillRect(0,0,W,Hh);cx.restore();tacGrid()}
   /* 建築 */
   const flat=S.tilt>.98,kz=S.z*Math.sqrt(1-S.tilt*S.tilt)*.95,vis=[];
   /* 公園的樹：先畫影子，再畫兩層樹冠 */
@@ -949,7 +1004,8 @@ function render(){
       for(let k=1;k<=st;k++){const tx=ox*h*k/st,ty=oy*h*k/st;q.forEach((p,i)=>i?cx.lineTo(p[0]+tx,p[1]+ty):cx.moveTo(p[0]+tx,p[1]+ty));cx.closePath()}}
     cx.fillStyle='rgba(38,50,72,.13)';cx.fill('nonzero')}
   vis.sort((u,v)=>v.d-u.d);for(const b of vis)b.lm?drawLm(b,flat,kz):drawBld(b,flat,kz);
-  const sk=sky(pal);if(sk[2]){cx.save();cx.globalAlpha=sk[2];cx.globalCompositeOperation=sk[3];cx.fillStyle=sk[1];cx.fillRect(0,0,W,Hh);cx.restore()}
+  if(TAC){cx.save();cx.globalCompositeOperation='color';cx.globalAlpha=.55;cx.fillStyle='#8f8a5c';cx.fillRect(0,0,W,Hh);cx.globalAlpha=1;cx.globalCompositeOperation='multiply';cx.fillStyle='#74725a';cx.fillRect(0,0,W,Hh);cx.restore();gA();gB();gC()}
+  const sk=TAC?['rgba(18,19,14,','#000',0,'source-over']:sky(pal);if(sk[2]){cx.save();cx.globalAlpha=sk[2];cx.globalCompositeOperation=sk[3];cx.fillStyle=sk[1];cx.fillRect(0,0,W,Hh);cx.restore()}
   if(!flat){const fh=Hh*(sk[2]?.3:.22),gr=cx.createLinearGradient(0,0,0,fh);gr.addColorStop(0,sk[0]+'.92)');gr.addColorStop(.45,sk[0]+'.45)');gr.addColorStop(1,sk[0]+'0)');cx.fillStyle=gr;cx.fillRect(0,0,W,fh)}
   /* 路名 */
   const FT='"Google Sans Flex","Noto Sans TC",Roboto,sans-serif';
@@ -960,7 +1016,7 @@ function render(){
   G.l.forEach(([t,x,y,cl],i)=>{const hp=t==='中央路';if(hp&&S.z>=.7)t='中央路・人本道路';if((cl>3&&S.z<.9)||(cl>2&&S.z<.4))return;const p=proj(x,y,0);if(p[0]<0||p[0]>W||p[1]<topPad-30||p[1]>Hh)return;
     const d=LDIR[i];let an=0;if(d){const q=proj(x+d[0]*20,y+d[1]*20,0);an=Math.atan2(q[1]-p[1],q[0]-p[0]);if(an>Math.PI/2)an-=Math.PI;else if(an<-Math.PI/2)an+=Math.PI}
     const hw=cx.measureText(t).width/2+4,ca=Math.abs(Math.cos(an)),sa=Math.abs(Math.sin(an)),ex=(hw*ca+9*sa)*.9,ey=(hw*sa+9*ca)*.9,b=[p[0]-ex,p[1]-ey,p[0]+ex,p[1]+ey];if(!free(b))return;occ.push(b);
-    cx.save();cx.translate(p[0],p[1]);cx.rotate(an);cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,0,0);cx.fillStyle=hp?'#146c2e':pal.txt;cx.fillText(t,0,0);cx.restore()});
+    cx.save();cx.translate(p[0],p[1]);cx.rotate(an);cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,0,0);cx.fillStyle=hp?(TAC?'#8fd19e':'#146c2e'):pal.txt;cx.fillText(t,0,0);cx.restore()});
   if(S.z>=1.3)for(const [x,y] of SIG){const p=proj(x,y,0);if(p[0]<-10||p[0]>W+10||p[1]<topPad-10||p[1]>Hh+10)continue;const k=Math.min(1.25,S.z/1.6),w=7*k,h=17*k,X=p[0]-w/2,Y=p[1]-h/2;
     cx.fillStyle='#fff';cx.strokeStyle='#9aa3ad';cx.lineWidth=1;cx.beginPath();cx.roundRect(X,Y,w,h,w/2);cx.fill();cx.stroke();
     ['#e53935','#f9a825','#43a047'].forEach((c,j)=>{cx.fillStyle=c;cx.beginPath();cx.arc(p[0],Y+h*(.2+.3*j),1.9*k,0,7);cx.fill()})}
@@ -977,11 +1033,11 @@ function render(){
   cx.textAlign='left';
   labs.sort((u,v)=>u[0]-v[0]).forEach(([,t,x,y,col,bold,k])=>{cx.font=(bold?'700 13px ':'500 12px ')+FT;const w=cx.measureText(t).width,b=bold?[x-9,y-11,x+w+9,y+11]:[x-2,y-9,x+w+4,y+9];if(!bold&&!free(b))return;occ.push(b);
     if(bold){plate(b[0],b[1],b[2],b[3],k===2?'#1c1c1e':'#ffd333',k===2?null:'#1c1c1e',11);cx.fillStyle=k===2?'#ffd333':'#1c1c1e';cx.fillText(t,x+1,y+.5)}
-    else{cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,x,y);cx.fillStyle=dk?'#e8eaed':col;cx.fillText(t,x,y)}});
+    else{cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,x,y);cx.fillStyle=dk||TAC?TB:col;cx.fillText(t,x,y)}});
   signs(vis,occ,free,FT,flat?0:kz,new Set(hits.map(h=>h[3].n.slice(0,16))));
   if(NAV.g)NAV.steps.forEach((s,i)=>{if(!s.lm||s.lm.sig)return;const q=proj(s.lm.x,s.lm.y,0),cur=i===NAV.si&&!NAV.arr;
     cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],cur?9:6,0,7);cx.fill();cx.fillStyle='#e37400';cx.beginPath();cx.arc(q[0],q[1],cur?6.5:4,0,7);cx.fill();
-    if(cur){cx.font='700 13px '+FT;cx.textAlign='left';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(s.lm.n,q[0]+12,q[1]);cx.fillStyle='#b06000';cx.fillText(s.lm.n,q[0]+12,q[1])}});
+    if(cur){cx.font='700 13px '+FT;cx.textAlign='left';cx.lineWidth=4;cx.strokeStyle=TAC?'#12130e':'#fff';cx.strokeText(s.lm.n,q[0]+12,q[1]);cx.fillStyle=TAC?'#ffb561':'#b06000';cx.fillText(s.lm.n,q[0]+12,q[1])}});
   navSigns();
   nhits=[];if(!NAV.g&&S.z>=.3){cx.save();cx.textAlign='center';cx.textBaseline='middle';NEG.forEach(n=>{if(n.x==null)return;
     if(n.g){cx.strokeStyle='#d9480f';cx.lineWidth=3;cx.lineCap='round';cx.setLineDash([1,6]);cx.beginPath();for(let i=0;i<n.g.length;i+=2){const q=proj(n.g[i],n.g[i+1],0);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();cx.setLineDash([])}
@@ -1000,9 +1056,10 @@ function render(){
   /* 生活圈標籤畫在圖釘之上 */
   cx.textAlign='center';cx.textBaseline='middle';WKL.forEach(([ry,t,x,y0,w],i)=>{if(!w)return;const R=ry/S.tilt/S.z,f=Math.max(6,(i?13:15.5)/S.z),Rt=R+f*.95,th=Math.atan2(Math.cos(S.rot),Math.sin(S.rot));
     cx.font=(i?'500 ':'700 ')+f+'px '+FT;const ws=[...t].map(c=>cx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0);let d=-tot/2;
-    [...t].forEach((c,j)=>{const a=th-(d+ws[j]/2)/Rt;d+=ws[j];const ux=Math.cos(a),uy=Math.sin(a);gnd(Rt*ux,Rt*uy,ux,uy,()=>{cx.lineWidth=f*.28;cx.strokeStyle='rgba(255,255,255,.92)';cx.lineJoin='round';cx.strokeText(c,0,0);cx.fillStyle='#b23a08';cx.fillText(c,0,0)})})});
+    [...t].forEach((c,j)=>{const a=th-(d+ws[j]/2)/Rt;d+=ws[j];const ux=Math.cos(a),uy=Math.sin(a);gnd(Rt*ux,Rt*uy,ux,uy,()=>{cx.lineWidth=f*.28;cx.strokeStyle=TAC?'rgba(18,19,14,.92)':'rgba(255,255,255,.92)';cx.lineJoin='round';cx.strokeText(c,0,0);cx.fillStyle=TAC?'#ff9d5c':'#b23a08';cx.fillText(c,0,0)})})});
   viaDraw();
   drawMe();
+  tacHud();
   $('#needle').style.transform=`rotate(${-S.rot}rad)`;
   $('#tilt').textContent=flat?'3D':'2D';
 }
@@ -1083,7 +1140,7 @@ $('#zin').onclick=()=>animTo({z:clampZ(S.z*1.6)});
 $('#zout').onclick=()=>animTo({z:clampZ(S.z/1.6)});
 $('#gohome').onclick=()=>{GPS.follow=false;gpsUI();if(NAV.on)animTo({x:0,y:0,z:1.3});else{select('home',false);animTo({x:0,y:0,z:1.3})}};
 $('#tilt').onclick=()=>animTo({tilt:S.tilt>.98?.58:1});
-$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="width:14px;height:14px;margin:0 10px;border-radius:50%;background:#ffe98f;box-shadow:0 0 0 1px #e6c229"></i>推薦走的路口</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lr"><i style="background:rgba(255,211,51,.25);box-shadow:0 0 0 2px #d9480f"></i>走路 10 分鐘可到</div><div class="lr"><i style="width:12px;height:12px;margin:0 11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #d9480f"></i>新聞報導的問題路口</div><div class="lr"><i style="background:rgba(217,48,37,.3);box-shadow:inset 0 0 0 2px #d93025"></i>騎車禁區（市場）</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；推薦走的路口是有紅綠燈、40 公尺內事故 2 件以下且沒有行人事故的路口</small><small>超商店名依 7-ELEVEN、全家官方門市查詢（2026-12-24 查詢），查不到的只寫品牌；銀行的招牌不顯示</small><small>資訊放在地圖裡：店名是屋頂上的招牌，導航時箭頭與剩餘距離畫在路面，轉彎牌立在路口，目的地的牌子寫抵達時間</small><small>地點卡片與導航的每一步都有「看街景」，會開 Google 地圖的街景，鏡頭朝向那個地點或行進方向</small><small>生活據點的立體模型是示意造型，不是實景；天黑前一小時畫面會慢慢轉暖色</small>`;
+$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="width:14px;height:14px;margin:0 10px;border-radius:50%;background:#ffe98f;box-shadow:0 0 0 1px #e6c229"></i>推薦走的路口</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lr"><i style="background:rgba(255,211,51,.25);box-shadow:0 0 0 2px #d9480f"></i>走路 10 分鐘可到</div><div class="lr"><i style="width:12px;height:12px;margin:0 11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #d9480f"></i>新聞報導的問題路口</div><div class="lr"><i style="background:rgba(217,48,37,.3);box-shadow:inset 0 0 0 2px #d93025"></i>騎車禁區（市場）</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；推薦走的路口是有紅綠燈、40 公尺內事故 2 件以下且沒有行人事故的路口</small><small>超商店名依 7-ELEVEN、全家官方門市查詢（2026-12-24 查詢），查不到的只寫品牌；銀行的招牌不顯示</small><small>資訊放在地圖裡：店名是屋頂上的招牌，導航時箭頭與剩餘距離畫在路面，轉彎牌立在路口，目的地的牌子寫抵達時間</small><small>地點卡片與導航的每一步都有「看街景」，會開 Google 地圖的街景，鏡頭朝向那個地點或行進方向</small><small>生活據點的立體模型是示意造型，不是實景；天黑前一小時畫面會慢慢轉暖色</small><small>戰術地圖是深色的軍用圖外觀，白天戶外看不清楚時可以關掉</small><button class="btn tonal" id="tac-b" type="button" aria-pressed="${TAC}">${ic('layers')}<span>戰術地圖：${TAC?'開':'關'}</span></button>`;$('#tac-b').onclick=()=>setTac(!TAC);
 $('#lgb').onclick=()=>{const e=$('#lgd'),b=$('#lgb');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',e.hidden?'false':'true')};
 $('#hm').onclick=()=>locate();
 $('#compass').onclick=()=>animTo({rot:BASE_ROT+Math.round((S.rot-BASE_ROT)/(2*Math.PI))*2*Math.PI});
