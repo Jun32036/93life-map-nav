@@ -679,7 +679,7 @@ const wide={get matches(){return root.dataset.layout==='wide'}};
 const lp=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/(r.width||1),y:(e.clientY-r.top)*Hh/(r.height||1)}};
 let W=0,Hh=0,DPR=1,topPad=112,botPad=0,CY=0,hits=[],bhits=[],WKL=[],nhits=[];
 let osDark=matchMedia('(prefers-color-scheme: dark)').matches;
-const isDark=()=>false;
+const isDark=()=>false,hm_=d=>hm(d);
 const PALS={
  l:{land:'#f6f6f5',road:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],cas:['#8ea3bb','#9fb1c5','#b1bfcf','#bcc8d5','#c8d2dc','#d6dde5'],water:'#a9dcf2',park:'#cfeccd',b:'#dfe3e7',bw:['#c9ced4','#bcc2c9'],txt:'#42526a',halo:'#fff',fog:'rgba(246,246,245,',rail:'#c4c4c4'},
  d:{land:'#242f3e',road:['#746855','#45505f','#414c5a','#3c4654','#38414e','#333c49'],cas:['#1f2835','#1c2530','#1c2530','#1c2530','#1e2733','#202936'],water:'#17263c',park:'#263c3f',b:'#323d4d',bw:['#2a3443','#232c39'],txt:'#9aa5b4',halo:'#1c2530',fog:'rgba(36,47,62,',rail:'#56606e'}};
@@ -844,6 +844,38 @@ function drawBld(b,flat,kz){
     for(const [,p,r] of es){cx.beginPath();cx.moveTo(p[0],p[1]-dy);cx.lineTo(r[0],r[1]-dy);cx.lineTo(ax,ay);cx.closePath();cx.fillStyle=(r[0]-p[0])*sg>=0?'#d98a1e':(r[1]-p[1])*sg>0?'#f6b64e':'#e79a2c';cx.fill()}}
   else if(b.k==='med'&&b.pri){const t=Math.min(b.r*.4,7)*S.z;if(t>=3.5){const x=b.sx,y=b.sy-dy,v=flat?1:S.tilt+.2;cx.fillStyle='#d93025';cx.fillRect(x-t,y-t*.3*v,t*2,t*.6*v);cx.fillRect(x-t*.3,y-t*v,t*.6,t*2*v)}}
 }
+/* ---------- 世界裡的介面：資訊畫在路面、立在路口、掛在建築上 ---------- */
+const WFT='"Google Sans Flex","Noto Sans TC",Roboto,sans-serif';
+/* 以世界座標 (x,y) 為原點、(ux,uy) 為字的上方，在地面上畫圖，單位是公尺 */
+function gnd(x,y,ux,uy,fn){const p=proj(x,y,0),a=proj(x+uy,y-ux,0),b=proj(x-ux,y-uy,0);cx.save();cx.transform(a[0]-p[0],a[1]-p[1],b[0]-p[0],b[1]-p[1],p[0],p[1]);fn();cx.restore()}
+const upOK=(x,y,ux,uy)=>proj(x+ux,y+uy,0)[1]<=proj(x,y,0)[1];
+/* 立在地上的桿子：回傳桿頂的 y */
+function post(x,y,h,col){if(h<=0)return y;cx.fillStyle='rgba(38,50,72,.2)';cx.beginPath();cx.ellipse(x,y,4.5,1.8,0,0,7);cx.fill();cx.strokeStyle=col||'#5f6368';cx.lineWidth=2;cx.lineCap='butt';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x,y-h);cx.stroke();cx.lineCap='round';return y-h}
+function plate(x0,y0,x1,y1,fill,line,r){cx.fillStyle='rgba(38,50,72,.2)';cx.beginPath();cx.roundRect(x0+.5,y0+1.5,x1-x0,y1-y0,r);cx.fill();cx.fillStyle=fill;cx.beginPath();cx.roundRect(x0,y0,x1-x0,y1-y0,r);cx.fill();if(line){cx.strokeStyle=line;cx.lineWidth=1.25;cx.stroke()}}
+const RWID=()=>Math.max(10,Math.min(18,7*S.z));
+/* 路面上的方向箭頭：沿折線 g 從里程 s0 開始，每隔一段畫一個 */
+function chev(g,s0,w){if(S.z<.15)return;const sp=Math.max(12,30/S.z),hw=Math.max(2.4,w*.26);let acc=0,next=Math.max(s0+sp*.5,sp*.5);cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=Math.max(1.6,w*.16);cx.lineJoin='miter';cx.lineCap='butt';cx.beginPath();
+  for(let i=0;i+3<g.length;i+=2){const l=Math.hypot(g[i+2]-g[i],g[i+3]-g[i+1]);if(l<.01)continue;
+    if(acc+l>=next){const a=proj(g[i],g[i+1],0),b=proj(g[i+2],g[i+3],0);if(!((a[0]<-20&&b[0]<-20)||(a[0]>W+20&&b[0]>W+20)||(a[1]<-20&&b[1]<-20)||(a[1]>Hh+20&&b[1]>Hh+20))){const dl=Math.hypot(b[0]-a[0],b[1]-a[1])||1,ux=(b[0]-a[0])/dl,uy=(b[1]-a[1])/dl;
+        for(let d=next;d<=acc+l;d+=sp){const t=(d-acc)/l,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;cx.moveTo(x-ux*hw-uy*hw,y-uy*hw+ux*hw);cx.lineTo(x+ux*hw*.7,y+uy*hw*.7);cx.lineTo(x-ux*hw+uy*hw,y-uy*hw-ux*hw)}}
+      next+=Math.ceil((acc+l-next+.001)/sp)*sp}
+    acc+=l}
+  cx.stroke();cx.lineJoin='round';cx.lineCap='round'}
+/* 導航：距離寫在路面上，轉彎牌立在路口 */
+const DMARK={foot:[100,50,20],moto:[300,200,100,50],bike:[200,100,50]};
+function navWorld(){if(!NAV.g||NAV.loading||NAV.arr||!NAV.steps[NAV.si])return;const st=NAV.steps[NAV.si],pv=NAV.steps[NAV.si-1],dir=s=>{const a=pointAt(Math.max(0,s-1.5)),b=pointAt(Math.min(NAV.dist,s+1.5)),l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]};
+  if(S.z>=.9&&st.at!=null)(DMARK[NAV.mode]||DMARK.moto).forEach(m=>{const at=st.at-m;if(at<NAV.prog+8||at<(pv&&pv.at||0)+6)return;const q=pointAt(at);let [ux,uy]=dir(at);if(!upOK(q[0],q[1],ux,uy)){ux=-ux;uy=-uy}
+    const f=Math.max(5,15/S.z),t=m+' m';gnd(q[0],q[1],ux,uy,()=>{cx.font='700 '+f+'px '+WFT;cx.textAlign='center';cx.textBaseline='middle';const w=cx.measureText(t).width/2+f*.55;cx.fillStyle='#1558d6';cx.beginPath();cx.roundRect(-w,-f*.8,w*2,f*1.6,f*.5);cx.fill();cx.fillStyle='#fff';cx.fillText(t,0,f*.06)})})}
+function navSigns(){tsign=null;if(!NAV.g||NAV.loading||NAV.arr)return;const flat=S.tilt>.98;cx.save();cx.textBaseline='middle';cx.textAlign='left';
+  for(let i=NAV.steps.length-2;i>=NAV.si;i--){const s=NAV.steps[i];if(i<1||s.at==null||s.type==='arrive'||s.type==='depart')continue;const cur=i===NAV.si,w=pointAt(s.at),q=proj(w[0],w[1],0);if(q[0]<-40||q[0]>W+40||q[1]<topPad-10||q[1]>Hh+50)continue;
+    if(!cur&&S.z<1)continue;const r=cur?11:7,t=cur?(s.nm||s.text.split('，')[0]):'',top=flat?q[1]+r+4:post(q[0],q[1],cur?34:22,'#1c1c1e');
+    cx.font='700 13px '+WFT;const tw=t?Math.min(150,cx.measureText(t).width)+9:0,x0=q[0]-r-5,x1=q[0]+r+5+tw,y0=top-r*2-8;
+    cx.globalAlpha=cur?1:.82;plate(x0,y0,x1,top,'#1c1c1e',cur?'#ffd333':null,cur?9:7);
+    const k=r*2;cx.save();cx.translate(q[0]-k/2,(y0+top)/2-k/2);cx.scale(k/24,k/24);cx.fillStyle='#ffd333';cx.fill(p2(s.icon||'straight'));cx.restore();
+    if(t){cx.fillStyle='#fff';cx.fillText(t,q[0]+r+4,(y0+top)/2+.5,150)}cx.globalAlpha=1;
+    if(cur)tsign=[x0,y0,x1,top,s]}
+  cx.restore()}
+let tsign=null;
 function signs(vis,occ,free,FT,kz,pinN){
   if(S.z<.8)return;const c=[];
   for(const b of vis){if(b.k==='bank')continue;if(b.n?b.pri<(S.z>=1.2?1:2):(S.z<1.6||!UNB[b.k]))continue;if(b.pri>=3&&pinN.has(b.n))continue;if(b.sx<-20||b.sx>W+20||b.sy<topPad||b.sy>Hh+40)continue;c.push(b)}
@@ -851,13 +883,14 @@ function signs(vis,occ,free,FT,kz,pinN){
   const big=S.z>=1.5,r=big?9:7.5;cx.textBaseline='middle';cx.textAlign='left';let k=0;
   for(const b of c){if(k>=70)break;const x=b.sx,yr=b.sy-b.h*kz,y=yr-r-5,col=BC[b.k];
     cx.font=(b.pri>=2?'700 ':'500 ')+(big?'12px ':'11px ')+FT;
-    let bx=[x-r-1,y-r-1,x+r+5+(b.n?cx.measureText(b.n).width:0),y+r+1],txt=!!b.n;
+    let bx=[x-r-3,y-r-3,x+r+9+(b.n?cx.measureText(b.n).width:0),y+r+3],txt=!!b.n;
     if(!txt||!free(bx)){bx=[x-r-1,y-r-1,x+r+1,y+r+1];txt=false;if(!free(bx))continue}
     occ.push(bx);k++;
     cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,yr);cx.lineTo(x,y);cx.stroke();
-    cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r+1.2,0,7);cx.fill();cx.fillStyle=col;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+    if(txt)plate(bx[0],bx[1],bx[2],bx[3],'#fff',col,r+3);else{cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r+1.2,0,7);cx.fill()}
+    cx.fillStyle=col;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     const t=r*1.35;cx.save();cx.translate(x-t/2,y-t/2);cx.scale(t/24,t/24);cx.fillStyle='#fff';cx.fill(p2(BI[b.k]));cx.restore();
-    if(txt){cx.lineWidth=3;cx.strokeStyle='#fff';cx.strokeText(b.n,x+r+4,y);cx.fillStyle=col;cx.fillText(b.n,x+r+4,y)}
+    if(txt){cx.fillStyle=col;cx.fillText(b.n,x+r+4,y+.5)}
     bhits.push([bx[0],bx[1],bx[2],bx[3],b])}
 }
 function render(){
@@ -886,7 +919,7 @@ function render(){
     WKL=[[ring(wkV()),`走路 ${WMIN} 分｜${Math.round(wkV()*WMIN)} m`,p[0],p[1]]];const v2=wkV2();if(v2)WKL.push([ring(v2,1),`邁開步伐 ${WMIN} 分`,p[0],p[1]])}else WKL=[];
   if(NAV.g)navLine();else if(S.route){const g=S.route[S.rmode].g,bk=S.rmode==='bike';
     cx.strokeStyle=bk?'#188038':'#1558d6';cx.lineWidth=9;cx.beginPath();poly(g,0);cx.stroke();
-    cx.strokeStyle=bk?'#34a853':'#4285f4';cx.lineWidth=5.5;cx.beginPath();poly(g,0);cx.stroke();
+    cx.strokeStyle=bk?'#34a853':'#4285f4';cx.lineWidth=5.5;cx.beginPath();poly(g,0);cx.stroke();chev(g,0,5.5);
   }else if(CMP()){const o=RT('gj52',S.cmp)[S.rmode].g,n=RT('home',S.cmp)[S.rmode].g,g5=byId('gj52');
     [[g5.x,g5.y,'#e37400'],[0,0,'#1a73e8']].forEach(([x,y,c])=>{const p=proj(x,y,0);cx.beginPath();cx.ellipse(p[0],p[1],500*S.z,500*S.z*S.tilt,0,0,7);cx.globalAlpha=.07;cx.fillStyle=c;cx.fill();cx.globalAlpha=.75;cx.strokeStyle=c;cx.lineWidth=1.5;cx.setLineDash([6,6]);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1});
     [[o,'#b06000','#f29900'],[n,'#1558d6','#4285f4']].forEach(([g,a,b])=>{cx.strokeStyle=a;cx.lineWidth=9;cx.beginPath();poly(g,0);cx.stroke();cx.strokeStyle=b;cx.lineWidth=5.5;cx.beginPath();poly(g,0);cx.stroke()});
@@ -937,29 +970,36 @@ function render(){
     const sel=NAV.g?p===NAV.dest:(S.sel&&S.sel.id===p.id)||(S.route&&RMAP[S.route.b]===p.id)||(CMP()&&p.id===RMAP[S.cmp]),hm=p.id==='home';
     const r=(sel?16:hm?14:11)*sc;
     const cy0=pin(g[0],g[1],r,p.closed&&!sel?'#8a8a8e':'#1c1c1e',p.i,(p.night||p.closed)&&!sel?.5:1,hm?2:sel?1:0,p.closed?'#c4c4c4':'#ffd333');
-    if(sel||hm||S.z>1.25||rp.includes(p.id))labs.push([sel?0:hm?1:2,CMP()?(hm?'新 自強路93號':p.id==='gj52'?'舊 公教路52巷':p.n):hm?'租屋處':p.n,g[0]+r+5,cy0,sel||hm?'#1c1c1e':COLT[p.c],sel||hm||rp.includes(p.id)]);
+    if(sel||hm||S.z>1.25||rp.includes(p.id))labs.push([sel?0:hm?1:2,(CMP()?(hm?'新 自強路93號':p.id==='gj52'?'舊 公教路52巷':p.n):hm?'租屋處':p.n)+(NAV.g&&NAV.on&&!NAV.loading&&p===NAV.dest&&!NAV.arr?'｜'+hm_(navStats().eta)+' 到':''),g[0]+r+5,cy0,sel||hm?'#1c1c1e':COLT[p.c],sel||hm||rp.includes(p.id),hm&&!sel?2:1]);
     hits.push([g[0],cy0,r+9,p]);occ.push([g[0]-r,cy0-r,g[0]+r,g[1]]);
   });
   cx.textAlign='left';
-  labs.sort((u,v)=>u[0]-v[0]).forEach(([,t,x,y,col,bold])=>{cx.font=(bold?'700 13px ':'500 12px ')+FT;const w=cx.measureText(t).width,b=[x-2,y-9,x+w+4,y+9];if(!bold&&!free(b))return;occ.push(b);cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,x,y);cx.fillStyle=dk?'#e8eaed':col;cx.fillText(t,x,y)});
+  labs.sort((u,v)=>u[0]-v[0]).forEach(([,t,x,y,col,bold,k])=>{cx.font=(bold?'700 13px ':'500 12px ')+FT;const w=cx.measureText(t).width,b=bold?[x-9,y-11,x+w+9,y+11]:[x-2,y-9,x+w+4,y+9];if(!bold&&!free(b))return;occ.push(b);
+    if(bold){plate(b[0],b[1],b[2],b[3],k===2?'#1c1c1e':'#ffd333',k===2?null:'#1c1c1e',11);cx.fillStyle=k===2?'#ffd333':'#1c1c1e';cx.fillText(t,x+1,y+.5)}
+    else{cx.lineWidth=3.5;cx.strokeStyle=pal.halo;cx.strokeText(t,x,y);cx.fillStyle=dk?'#e8eaed':col;cx.fillText(t,x,y)}});
   signs(vis,occ,free,FT,flat?0:kz,new Set(hits.map(h=>h[3].n.slice(0,16))));
   if(NAV.g)NAV.steps.forEach((s,i)=>{if(!s.lm||s.lm.sig)return;const q=proj(s.lm.x,s.lm.y,0),cur=i===NAV.si&&!NAV.arr;
     cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],cur?9:6,0,7);cx.fill();cx.fillStyle='#e37400';cx.beginPath();cx.arc(q[0],q[1],cur?6.5:4,0,7);cx.fill();
     if(cur){cx.font='700 13px '+FT;cx.textAlign='left';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(s.lm.n,q[0]+12,q[1]);cx.fillStyle='#b06000';cx.fillText(s.lm.n,q[0]+12,q[1])}});
+  navSigns();
   nhits=[];if(!NAV.g&&S.z>=.3){cx.save();cx.textAlign='center';cx.textBaseline='middle';NEG.forEach(n=>{if(n.x==null)return;
     if(n.g){cx.strokeStyle='#d9480f';cx.lineWidth=3;cx.lineCap='round';cx.setLineDash([1,6]);cx.beginPath();for(let i=0;i<n.g.length;i+=2){const q=proj(n.g[i],n.g[i+1],0);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.stroke();cx.setLineDash([])}
     const q=proj(n.x,n.y,0);if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>Hh+20)return;const r=S.z>=.8?8:6;
+    if(!flat&&S.z>=.8){q[1]=post(q[0],q[1],16)-r;cx.textAlign='center'}
     cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],r,0,7);cx.fill();cx.strokeStyle='#d9480f';cx.lineWidth=2;cx.stroke();
     cx.fillStyle='#d9480f';cx.font='700 '+(r+4)+'px '+FT;cx.fillText('!',q[0],q[1]+.5);nhits.push([q[0],q[1],n])});cx.restore()}
   /* 騎車禁區的禁止進入標誌：導航中也畫 */
   if(S.z>=.3){cx.save();cx.lineCap='round';cx.lineJoin='round';cx.textAlign='center';cx.textBaseline='middle';BAN.forEach(b=>{
-    const q=proj(b.x,b.y,0),r=S.z>=.8?10:7;cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],r+2,0,7);cx.fill();cx.fillStyle='#d93025';cx.beginPath();cx.arc(q[0],q[1],r,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(q[0]-r*.62,q[1]-r*.2,r*1.24,r*.4);
-    if(S.z>=.9){cx.font='700 12px '+FT;cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('騎車禁區',q[0],q[1]+r+11);cx.fillStyle='#b3261e';cx.fillText('騎車禁區',q[0],q[1]+r+11)}
+    const q=proj(b.x,b.y,0),r=S.z>=.8?10:7;if(!flat&&S.z>=.8){const big=S.z>=.9;q[1]=post(q[0],q[1],big?38:20)-r;if(big){cx.font='700 12px '+FT;const w=cx.measureText('騎車禁區').width/2+6;plate(q[0]-w,q[1]+r+3,q[0]+w,q[1]+r+21,'#fff','#b3261e',4)}}
+    cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],r+2,0,7);cx.fill();cx.fillStyle='#d93025';cx.beginPath();cx.arc(q[0],q[1],r,0,7);cx.fill();cx.fillStyle='#fff';cx.fillRect(q[0]-r*.62,q[1]-r*.2,r*1.24,r*.4);
+    if(S.z>=.9){cx.font='700 12px '+FT;if(flat){cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText('騎車禁區',q[0],q[1]+r+11)}cx.fillStyle='#b3261e';cx.fillText('騎車禁區',q[0],q[1]+r+(flat?11:12.5))}
     if(!NAV.g)nhits.push([q[0],q[1],{n:'騎車禁區｜'+b.n,why:BANWHY}])});cx.restore()}
-  if(NAV.g)NAV.hz.forEach(h=>{const q=proj(h.x,h.y,0);cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],10,0,7);cx.fill();cx.fillStyle='#d93025';cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.fill();
+  if(NAV.g)NAV.hz.forEach(h=>{const q=proj(h.x,h.y,0);if(!flat)q[1]=post(q[0],q[1],20)-8;cx.fillStyle='#fff';cx.beginPath();cx.arc(q[0],q[1],10,0,7);cx.fill();cx.fillStyle='#d93025';cx.beginPath();cx.arc(q[0],q[1],8,0,7);cx.fill();
     cx.save();cx.translate(q[0]-6,q[1]-6.6);cx.scale(.5,.5);cx.fillStyle='#fff';cx.fill(p2('warning'));cx.restore()});
   /* 生活圈標籤畫在圖釘之上 */
-  cx.textAlign='center';cx.textBaseline='middle';WKL.forEach(([ry,t,x,y0,w],i)=>{if(!w)return;const y=y0-ry;cx.font=(i?'500 12px ':'700 13px ')+FT;cx.fillStyle='#fff';cx.strokeStyle='#d9480f';cx.lineWidth=i?1:1.5;cx.beginPath();cx.roundRect(x-w,y-10,w*2,20,10);cx.fill();cx.stroke();cx.fillStyle='#b23a08';cx.fillText(t,x,y+.5)});
+  cx.textAlign='center';cx.textBaseline='middle';WKL.forEach(([ry,t,x,y0,w],i)=>{if(!w)return;const R=ry/S.tilt/S.z,f=Math.max(6,(i?13:15.5)/S.z),Rt=R+f*.95,th=Math.atan2(Math.cos(S.rot),Math.sin(S.rot));
+    cx.font=(i?'500 ':'700 ')+f+'px '+FT;const ws=[...t].map(c=>cx.measureText(c).width),tot=ws.reduce((a,b)=>a+b,0);let d=-tot/2;
+    [...t].forEach((c,j)=>{const a=th-(d+ws[j]/2)/Rt;d+=ws[j];const ux=Math.cos(a),uy=Math.sin(a);gnd(Rt*ux,Rt*uy,ux,uy,()=>{cx.lineWidth=f*.28;cx.strokeStyle='rgba(255,255,255,.92)';cx.lineJoin='round';cx.strokeText(c,0,0);cx.fillStyle='#b23a08';cx.fillText(c,0,0)})})});
   viaDraw();
   drawMe();
   $('#needle').style.transform=`rotate(${-S.rot}rad)`;
@@ -1010,7 +1050,7 @@ document.addEventListener('touchmove',e=>{if(e.touches.length<2)return;if(e.canc
 const mxe=e=>{if(mx&&e.touches.length<2){mx=null;if(pts.size)g0={...gst()};saveView()}};
 document.addEventListener('touchend',mxe);document.addEventListener('touchcancel',mxe);
 cv.addEventListener('wheel',e=>{e.preventDefault();an++;CAM.uz=performance.now();const q=lp(e),w=unproj(q.x,q.y);S.z=clampZ(S.z*Math.exp(-e.deltaY*.0015));const w2=unproj(q.x,q.y);S.x+=w[0]-w2[0];S.y+=w[1]-w2[1];if(SH==='half'&&!wide.matches)setSheet('peek',true,true);draw();saveView()},{passive:false});
-function tap(x,y){let best=null;hits.forEach(h=>{const d=Math.hypot(h[0]-x,h[1]-y);if(d<h[2]&&(!best||d<=best[0]))best=[d,h[3]]});if(best){select(best[1].id,false);return}
+function tap(x,y){if(tsign&&NAV.on&&x>=tsign[0]-4&&x<=tsign[2]+4&&y>=tsign[1]-4&&y<=tsign[3]+4){toast(tsign[4].text);return}let best=null;hits.forEach(h=>{const d=Math.hypot(h[0]-x,h[1]-y);if(d<h[2]&&(!best||d<=best[0]))best=[d,h[3]]});if(best){select(best[1].id,false);return}
   {let n=null,bd=18;nhits.forEach(h=>{const d=Math.hypot(h[0]-x,h[1]-y);if(d<bd){bd=d;n=h[2]}});if(n){toast(n.n+'｜'+n.why);return}}
   {let r=null,bd=1e9;rhits.forEach(h=>{const d=Math.hypot(h[0]-x,h[1]-y);if(d<Math.max(16,h[2])&&d<bd){bd=d;r=h[3]}});if(r){toast(`${r[3]}｜推薦走：有紅綠燈，${X.meta.period}受傷事故 ${r[2]} 件，沒有行人事故`);return}}
   let b=null;bhits.forEach(h=>{if(x>=h[0]-3&&x<=h[2]+3&&y>=h[1]-3&&y<=h[3]+3)b=h[4]});if(b)toast((b.n?b.n+'｜':'')+KN[b.k])}
@@ -1042,7 +1082,7 @@ $('#zin').onclick=()=>animTo({z:clampZ(S.z*1.6)});
 $('#zout').onclick=()=>animTo({z:clampZ(S.z/1.6)});
 $('#gohome').onclick=()=>{GPS.follow=false;gpsUI();if(NAV.on)animTo({x:0,y:0,z:1.3});else{select('home',false);animTo({x:0,y:0,z:1.3})}};
 $('#tilt').onclick=()=>animTo({tilt:S.tilt>.98?.58:1});
-$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="width:14px;height:14px;margin:0 10px;border-radius:50%;background:#ffe98f;box-shadow:0 0 0 1px #e6c229"></i>推薦走的路口</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lr"><i style="background:rgba(255,211,51,.25);box-shadow:0 0 0 2px #d9480f"></i>走路 10 分鐘可到</div><div class="lr"><i style="width:12px;height:12px;margin:0 11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #d9480f"></i>新聞報導的問題路口</div><div class="lr"><i style="background:rgba(217,48,37,.3);box-shadow:inset 0 0 0 2px #d93025"></i>騎車禁區（市場）</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；推薦走的路口是有紅綠燈、40 公尺內事故 2 件以下且沒有行人事故的路口</small><small>超商店名依 7-ELEVEN、全家官方門市查詢（2026-12-24 查詢），查不到的只寫品牌；銀行的招牌不顯示</small><small>生活據點的立體模型是示意造型，不是實景；天黑前一小時畫面會慢慢轉暖色</small>`;
+$('#lgd').innerHTML=`<b>圖例</b><div class="lr"><i style="width:14px;height:14px;margin:0 10px;border-radius:50%;background:#ffe98f;box-shadow:0 0 0 1px #e6c229"></i>推薦走的路口</div><div class="lr"><i style="background:#cfeeda"></i>中央路 人本道路</div><div class="lr"><i class="ln"></i>人行道</div><div class="lr"><i style="background:rgba(255,211,51,.25);box-shadow:0 0 0 2px #d9480f"></i>走路 10 分鐘可到</div><div class="lr"><i style="width:12px;height:12px;margin:0 11px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #d9480f"></i>新聞報導的問題路口</div><div class="lr"><i style="background:rgba(217,48,37,.3);box-shadow:inset 0 0 0 2px #d93025"></i>騎車禁區（市場）</div><div class="lk3"><span><i style="background:#1c1c1e"></i>租屋處</span><span><i style="background:#fff;border-color:#ffd333;border-width:2.5px"></i>生活據點</span><span><i style="background:#ffd333"></i>選取中</span></div><div class="lk2">${['cvs','shop','food','med','bank','gov','sch','temple','fuel','ind','apt','res'].map(k=>`<span><i style="background:${BK[k][0]};border-color:${BC[k]}"></i>${KN[k]}</span>`).join('')}</div><small>事故資料：警政署 ${X.meta.period}有人受傷的事故 ${X.meta.acc.toLocaleString()} 件；推薦走的路口是有紅綠燈、40 公尺內事故 2 件以下且沒有行人事故的路口</small><small>超商店名依 7-ELEVEN、全家官方門市查詢（2026-12-24 查詢），查不到的只寫品牌；銀行的招牌不顯示</small><small>資訊放在地圖裡：店名是屋頂上的招牌，導航時箭頭與剩餘距離畫在路面，轉彎牌立在路口，目的地的牌子寫抵達時間</small><small>生活據點的立體模型是示意造型，不是實景；天黑前一小時畫面會慢慢轉暖色</small>`;
 $('#lgb').onclick=()=>{const e=$('#lgd'),b=$('#lgb');e.hidden=!e.hidden;b.classList.toggle('on',!e.hidden);b.setAttribute('aria-expanded',e.hidden?'false':'true')};
 $('#hm').onclick=()=>locate();
 $('#compass').onclick=()=>animTo({rot:BASE_ROT+Math.round((S.rot-BASE_ROT)/(2*Math.PI))*2*Math.PI});
@@ -1140,7 +1180,7 @@ function stepOf(s){const m=s.maneuver,n=s.name||'',md=MOD[m.modifier];let t,i=TI
     case 'merge':t='匯入'+(n||'主線');break;
     case 'on ramp':case 'off ramp':t=(md?md+'，':'')+'走匝道';break;
     default:t=(md||'繼續前進')+(n?`，進入${n}`:'')}
-  return {type:m.type,text:t,icon:i,len:s.distance}}
+  return {type:m.type,text:t,icon:i,len:s.distance,nm:n}}
 /* 自訂路線：在地圖上拖曳路線會產生中繼點，也可以把地點加為中繼點；依目的地與交通工具記在這台裝置 */
 const VIAS=store.get('tf9-via',{}),VMAX=6;NAV.via=[];NAV.edit=false;NAV.cus=false;
 let vhits=[],vc=null;
@@ -1218,14 +1258,18 @@ function snap(x,y){const g=NAV.g;let b={d:1e12,s:0,i:0,px:g[0],py:g[1]};
   return b}
 function pointAt(s){const g=NAV.g,c=NAV.cum;let i=0;while(i<c.length-2&&c[i+1]<s)i++;const l=c[i+1]-c[i]||1,t=Math.max(0,Math.min(1,(s-c[i])/l));return [g[2*i]+(g[2*i+2]-g[2*i])*t,g[2*i+1]+(g[2*i+3]-g[2*i+1])*t]}
 const mePos=()=>NAV.sim?{x:NAV.px,y:NAV.py,acc:0,hd:NAV.hd}:GPS.on?{x:GPS.x,y:GPS.y,acc:GPS.acc,hd:NAV.on&&NAV.hd!=null?NAV.hd:GPS.hd}:null;
-function navLine(){const g=NAV.g;cx.strokeStyle='#1558d6';cx.lineWidth=10;cx.beginPath();poly(g,0);cx.stroke();cx.strokeStyle='#4285f4';cx.lineWidth=6;cx.beginPath();poly(g,0);cx.stroke();
-  if(NAV.prog>1){cx.strokeStyle=isDark()?'#5f6368':'#9aa0a6';cx.lineWidth=6;cx.beginPath();for(let i=0;i<=NAV.seg;i++){const p=proj(g[2*i],g[2*i+1],0);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}const q=proj(NAV.px,NAV.py,0);cx.lineTo(q[0],q[1]);cx.stroke()}}
+function navLine(){const g=NAV.g,rw=RWID();cx.strokeStyle='#1558d6';cx.lineWidth=rw;cx.beginPath();poly(g,0);cx.stroke();cx.strokeStyle='#4285f4';cx.lineWidth=rw*.6;cx.beginPath();poly(g,0);cx.stroke();
+  chev(g,NAV.prog>1?NAV.prog:0,rw*.6);
+  if(NAV.prog>1){cx.strokeStyle=isDark()?'#5f6368':'#9aa0a6';cx.lineWidth=rw*.6;cx.beginPath();for(let i=0;i<=NAV.seg;i++){const p=proj(g[2*i],g[2*i+1],0);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}const q=proj(NAV.px,NAV.py,0);cx.lineTo(q[0],q[1]);cx.stroke()}
+  navWorld()}
 function drawMe(){const m=mePos();if(!m)return;const p=proj(m.x,m.y,0);
   if(m.acc>8){const r=m.acc*S.z;cx.fillStyle='rgba(66,133,244,.16)';cx.beginPath();cx.ellipse(p[0],p[1],r,r*S.tilt,0,0,7);cx.fill()}
   if(m.hd!=null&&!isNaN(m.hd)){const a=(90-m.hd)*Math.PI/180,t=proj(m.x+Math.cos(a)*30/S.z,m.y+Math.sin(a)*30/S.z,0),l=Math.hypot(t[0]-p[0],t[1]-p[1])||1,ux=(t[0]-p[0])/l,uy=(t[1]-p[1])/l;
     cx.fillStyle='#4285f4';cx.beginPath();cx.moveTo(p[0]+ux*24,p[1]+uy*24);cx.lineTo(p[0]-uy*9+ux*6,p[1]+ux*9+uy*6);cx.lineTo(p[0]+uy*9+ux*6,p[1]-ux*9+uy*6);cx.closePath();cx.fill()}
   cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.arc(p[0],p[1]+1.5,11,0,7);cx.fill();
-  cx.fillStyle='#fff';cx.beginPath();cx.arc(p[0],p[1],10.5,0,7);cx.fill();cx.fillStyle='#4285f4';cx.beginPath();cx.arc(p[0],p[1],7.5,0,7);cx.fill()}
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(p[0],p[1],10.5,0,7);cx.fill();cx.fillStyle='#4285f4';cx.beginPath();cx.arc(p[0],p[1],7.5,0,7);cx.fill();
+  if(S.tilt<=.98){const x=p[0],y=p[1],bd=()=>{cx.beginPath();cx.moveTo(x-6,y+3);cx.quadraticCurveTo(x-6.5,y-11,x,y-12);cx.quadraticCurveTo(x+6.5,y-11,x+6,y+3);cx.closePath()};
+    cx.lineWidth=3;cx.strokeStyle='#fff';bd();cx.stroke();cx.beginPath();cx.arc(x,y-18,5.5,0,7);cx.stroke();cx.fillStyle='#4285f4';bd();cx.fill();cx.beginPath();cx.arc(x,y-18,5.5,0,7);cx.fill()}}
 function gpsUI(){const b=$('#hm'),f=GPS.on&&GPS.follow;b.classList.toggle('on',f);b.setAttribute('aria-pressed',f?'true':'false');b.setAttribute('aria-label',GPS.on?'回到我的位置':'開啟定位，顯示我的位置')}
 function gpsStart(){
   if(!('geolocation' in navigator)){GPS.err='這個瀏覽器不支援定位';toast(GPS.err);return}
