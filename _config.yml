@@ -1,0 +1,7 @@
+# GitHub Pages 只發布 index.html，原始碼與測試不放到網站上
+exclude:
+  - src
+  - tests
+  - tools
+  - build.mjs
+  - README.md

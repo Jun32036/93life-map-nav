@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>自強路93號 生活圈導航地圖</title>
+<meta name="claude:search" content="路線頁有搬家效益比較（公教路52巷搬到自強路93號的通勤時間、距離、易肇事路段與生活機能，可在地圖上同時畫出新舊路線），兩個住處與兩間公司之間來回都有導航；Google 地圖風格的 2.5D 立體街區地圖，建築依用途上色並掛招牌，推薦走的路口以淡黃色標示，中央路標為人本道路並畫出人行道，導航避開高速公路；標出租屋處周邊的洗衣、飲食、採買、醫療、取貨與倒垃圾地點，以及通勤路線；手機上可拖曳、雙指縮放旋轉，點圖釘看距離並開啟導航，底部面板可上下拖拉；分頁包含探索、路線、日常作息與垃圾收運、高機動裝備清單、看房檢查清單與每月花費試算；採用 Material 3 的搜尋列、篩選膠囊、底部導覽列，搜尋列旁的按鈕可切換電腦版與手機版版面">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+@@include(styles/base.css)@@
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+
+<style>
+@@include(styles/map.css)@@
+</style>
+<div id="mapw">
+  <canvas id="cv" aria-label="2.5D 街區地圖，可拖曳、縮放與旋轉"></canvas><div id="tfx" aria-hidden="true"></div>
+  <div class="top">
+    <div id="nb" hidden><span class="nbi" id="nbi"></span><div class="nbt"><b id="nbd"></b><span id="nbx"></span><em id="nbl" hidden></em><em id="nbh" class="hz" hidden></em><small id="nbr"></small></div><button id="nbe" type="button" aria-label="結束導航"><i data-ic="close"></i></button></div>
+    <div id="ed" hidden><span>拖曳藍色路線改道，點圓點移除</span><button id="edx" type="button">完成</button></div>
+    <div class="bar"><label class="search">
+      <i data-ic="search"></i>
+      <input id="q" type="search" placeholder="搜尋地點或用途" autocomplete="off" enterkeyhint="search" aria-label="搜尋地點">
+      <button id="qx" type="button" aria-label="清除搜尋"><i data-ic="close"></i></button>
+      <span class="sun" id="sun"></span>
+    </label><button class="fab" id="lay" type="button"></button></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="fabs">
+    <div class="zoom"><button id="zin" aria-label="放大"><i data-ic="add"></i></button><button id="zout" aria-label="縮小"><i data-ic="remove"></i></button></div>
+    <button class="fab" id="lgb" aria-label="圖例" aria-expanded="false"><i data-ic="layers"></i></button>
+    <button class="fab" id="compass" aria-label="轉回機車面對的方向，紅色指針仍指向北方"><svg id="needle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l4.5 10h-9z" fill="#ea4335"/><path d="M12 22l-4.5-10h9z" fill="#bdc1c6"/></svg></button>
+    <button class="fab" id="gohome" aria-label="回到租屋處"><i data-ic="home"></i></button>
+    <button class="fab" id="tilt" aria-label="切換 2D 與 3D 視角">2D</button>
+    <button class="fab big" id="hm" aria-label="開啟定位，顯示我的位置"><i data-ic="my_location"></i></button>
+  </div>
+  <div id="lgd" hidden></div>
+  <div id="snack" role="status" aria-live="polite"></div>
+  <div id="thud" aria-hidden="true"></div><div class="attr">地圖資料 © OpenStreetMap 貢獻者</div>
+</div>
+
+<style>
+@@include(styles/sheet.css)@@
+</style>
+<section id="sheet" aria-label="詳細資訊面板">
+  <button id="grab" aria-label="拖曳或點一下調整面板高度，拖動地圖時面板會自動收合"><span></span></button>
+  <div id="pane"></div>
+</section>
+</div>
+
+<style>
+@@include(styles/nav.css)@@
+</style>
+<style>
+@@include(styles/theme.css)@@
+</style>
+<nav id="nav" aria-label="主要分頁"><div class="cap">
+  <button data-t="explore" aria-label="任務"><span class="np"><i data-ic="explore"></i></span><span class="nl">任務</span></button>
+  <button data-t="routes" aria-label="路線"><span class="np"><i data-ic="directions"></i></span><span class="nl">路線</span></button>
+  <button data-t="daily" aria-label="日常"><span class="np"><i data-ic="event_note"></i></span><span class="nl">日常</span></button>
+  <button data-t="gear" aria-label="裝備"><span class="np"><i data-ic="backpack"></i></span><span class="nl">裝備</span></button>
+  <button data-t="rental" aria-label="租屋"><span class="np"><i data-ic="apartment"></i></span><span class="nl">租屋</span></button>
+</div></nav>
+</div>
+<button id="back" type="button"><i data-ic="smartphone"></i>回手機版</button>
+
+<script id="geo" type="application/json">@@include(data/geo.json)@@</script>
+<script id="rt" type="application/json">@@include(data/routes.json)@@</script>
+<script id="pr" type="application/json">@@include(data/place-routes.json)@@</script>
+<script id="lm" type="application/json">@@include(data/landmarks.json)@@</script>
+<script id="x6" type="application/json">@@include(data/safety.json)@@</script>
+<script id="ic" type="application/json">@@include(engine/icons.json)@@</script>
+<script>
+{
+@@include(profile/origin.js)@@
+@@include(engine/core/util.js)@@
+@@include(profile/categories.js)@@
+@@include(profile/places.js)@@
+@@include(profile/places-quests.js)@@
+@@include(engine/core/places.js)@@
+@@include(engine/routing/grid.js)@@
+@@include(profile/junctions.js)@@
+@@include(profile/no-ride-zones.js)@@
+@@include(engine/routing/route-info.js)@@
+@@include(profile/home-approach.js)@@
+@@include(engine/routing/pick-route.js)@@
+@@include(profile/place-tags.js)@@
+@@include(profile/walker.js)@@
+@@include(engine/core/walk.js)@@
+@@include(app/state.js)@@
+@@include(profile/quests.js)@@
+@@include(app/quests.js)@@
+@@include(app/rare.js)@@
+@@include(engine/map/layers.js)@@
+@@include(engine/map/models.js)@@
+@@include(engine/map/scene.js)@@
+@@include(engine/map/world-ui.js)@@
+@@include(engine/map/render.js)@@
+@@include(engine/ui/gestures.js)@@
+@@include(engine/ui/camera.js)@@
+@@include(engine/ui/sheet.js)@@
+@@include(engine/ui/tabs.js)@@
+@@include(engine/ui/sun.js)@@
+@@include(engine/nav/steps.js)@@
+@@include(engine/nav/via.js)@@
+@@include(engine/nav/route.js)@@
+@@include(engine/nav/gps.js)@@
+@@include(engine/nav/guidance.js)@@
+@@include(engine/nav/session.js)@@
+@@include(app/streetview.js)@@
+@@include(app/dates.js)@@
+@@include(app/mission-log.js)@@
+@@include(app/weather.js)@@
+@@include(app/missions.js)@@
+@@include(app/google-maps.js)@@
+@@include(app/mission-flow.js)@@
+@@include(app/panes/explore.js)@@
+@@include(app/panes/routes.js)@@
+@@include(profile/daily.js)@@
+@@include(app/panes/daily.js)@@
+@@include(profile/gear.js)@@
+@@include(app/panes/gear.js)@@
+@@include(profile/rental.js)@@
+@@include(app/panes/rental.js)@@
+@@include(app/panes/index.js)@@
+@@include(app/start.js)@@
+}
+</script>
+</body>
+</html>
