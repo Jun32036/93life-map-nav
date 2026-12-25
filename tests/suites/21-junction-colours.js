@@ -1,0 +1,28 @@
+const {open,ok,R,chromium}=require('../lib.js');const T0='2026-12-22T10:10:00+08:00';
+(async()=>{const browser=await chromium.launch();
+const a=await open({browser,time:T0,touch:true,geo:false});const {page}=a;await a.wait(400);
+const scan=()=>a.T(()=>{const c=document.querySelector('#cv'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let red=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if((Math.abs(r-251)<3&&Math.abs(g-211)<3&&Math.abs(b-207)<3)||(Math.abs(r-245)<3&&Math.abs(g-170)<3&&Math.abs(b-163)<3))red++}return red});
+const px=(x,y)=>a.T(([x,y])=>{const c=document.querySelector('#cv'),k=c.width/c.getBoundingClientRect().width,d=c.getContext('2d').getImageData(Math.round(x*k),Math.round(y*k),1,1).data;return [d[0],d[1],d[2]]},[x,y]);
+await a.T(()=>{__T.S.tilt=1;__T.S.rot=0;__T.S.z=1.2;__T.S.x=311;__T.S.y=239;__T.render()});await a.wait(300);
+await a.wait(1200);{const n=await scan();ok('H1 事故最多的中華路與自強路口不再塗紅',n===0,n)}
+await a.T(()=>{__T.S.z=.5;__T.S.x=-300;__T.S.y=-200;__T.render()});await a.wait(300);
+ok('H2 縮小看整區也沒有淡紅色路面',(await scan())===0);
+const rc=await a.T(()=>{const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);return {n:__T.REC.length,max:Math.max(...__T.REC.map(r=>r[2])),hs:Math.min(...__T.REC.map(r=>Math.min(...__T.X.hs.map(h=>D(r,h))))),neg:Math.min(...__T.REC.map(r=>Math.min(...__T.NEG.filter(n=>n.x!=null).map(n=>D(r,[n.x,n.y]))))),bad:__T.REC.filter(r=>/交流道|快速公路|國道/.test(r[3])).length,in1k:__T.REC.filter(r=>Math.hypot(r[0],r[1])<=1000).map(r=>r[3])}});
+ok('H3 推薦路口：事故 2 件以下，避開事故熱點、問題路口與交流道',rc.n>=60&&rc.max<=2&&rc.hs>45&&rc.neg>60&&rc.bad===0,JSON.stringify(rc));
+await a.T(()=>{__T.S.z=1.4;__T.S.x=-376;__T.S.y=15;__T.render()});await a.wait(300);
+const h=await a.T(()=>__T.rhits().find(r=>r[3][3]==='中央路與忠孝一路口'));const c=await px(h[0]+h[2]*.55,h[1]);
+ok('H4 推薦路口畫成淡黃色圓點',!!h&&c[0]>240&&c[1]>220&&c[2]<190&&c[0]-c[2]>60,JSON.stringify([h&&h.slice(0,3),c]));
+const cdp=await page.context().newCDPSession(page),box=await page.locator('#cv').boundingBox();
+const tapAt=async p=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:p[0]+box.x,y:p[1]+box.y,id:0}]});await a.wait(40);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await a.wait(200)};
+await tapAt([h[0]+h[2]*.5,h[1]+2]);const t=await a.T(()=>document.querySelector('#snack').textContent);
+ok('H5 點圓點說明為什麼推薦',/^中央路與忠孝一路口｜推薦走：有紅綠燈，115 年 1–11 月受傷事故 2 件，沒有行人事故$/.test(t),t);
+const lg=await a.T(()=>[...document.querySelectorAll('#lgd .lr')].map(x=>x.textContent));
+ok('H6 圖例改成推薦走的路口，不再有易肇事路段',lg[0]==='推薦走的路口'&&!lg.some(x=>/易肇事|事故特別多/.test(x)),lg.join('|'));
+await a.T(()=>{__T.navStart(__T.byId('work'),'foot')});await page.waitForFunction(()=>__T.NAV.on&&!__T.NAV.loading,null,{timeout:30000});await a.wait(400);
+const nv=await a.T(()=>({hot:Math.round(__T.NAV.inf.hot),hz:__T.NAV.hz.length,tag:[...document.querySelectorAll('#pane .tags .tg')].map(x=>x.textContent),note:document.querySelector('#pane .note:last-of-type').textContent,rh:__T.rhits().length}));
+ok('H7 導航的易肇事提醒照舊，圓點仍顯示',nv.hot>15&&nv.hz>0&&nv.tag.some(x=>/^易肇事路段 /.test(x))&&nv.rh>0,JSON.stringify([nv.hot,nv.hz,nv.tag,nv.rh]));
+ok('H8 導航中也沒有淡紅色路面',(await scan())===0);
+const txt=await a.T(()=>{const o=[document.querySelector('#pane').innerText];document.querySelector('#nbe').click();__T.go('routes');o.push(document.querySelector('#pane').innerText,document.querySelector('#lgd').innerText);return o.join('\n')});
+ok('H9 說明文字不再提淡紅色路面，也不用全形句號',!/淡紅/.test(txt)&&/淡黃色圓點是推薦走的路口/.test(txt)&&!/。/.test(txt),JSON.stringify([/淡紅/.test(txt),/淡黃色圓點是推薦走的路口/.test(txt),(txt.match(/.{14}。.{4}/g)||[]).slice(0,2)]));
+ok('H10 全程無 JS 錯誤',a.log.filter(l=>!/willReadFrequently/.test(l)).length===0,a.log.join(' | ').slice(0,300));
+await browser.close();const f=R.filter(r=>!r.pass);console.log(`${R.length-f.length}/${R.length} passed`);process.exit(f.length?1:0)})();

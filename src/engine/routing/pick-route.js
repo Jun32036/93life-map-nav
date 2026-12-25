@@ -3,6 +3,7 @@ function hinPark(g,steps,mode){const n=g.length,a=toM(HIN.ll[0],HIN.ll[1]),d=toM
   const hd=Math.atan2(g[n-2]-g[i],g[n-1]-g[i+1])*180/Math.PI;if(Math.abs(((hd-HIN.brg+540)%360)-180)>30)return false;
   g.push(d[0],d[1]);steps.splice(steps.length-1,0,{type:'turn',text:'右轉進自強路93號騎樓停'+(mode==='bike'?'腳踏車':'機車'),icon:'turn_right',len:Math.hypot(d[0]-g[n-2],d[1]-g[n-1]),nm:'',park:1});
   steps[steps.length-1].text='抵達租屋處';return true}
+/* 左轉的替代走法：在左轉路口直走過去，或先右轉，請路網從那裡繞回來 */
 function ltVia(R){const out=[];(R.st||[]).forEach(s=>{const m=s.maneuver||{};if(out.length>=6||!LTT.includes(m.type)||!LTM.includes(m.modifier)||!m.location||m.bearing_before==null)return;
   const [x,y]=toM(m.location[1],m.location[0]),b=m.bearing_before*Math.PI/180,fx=Math.sin(b),fy=Math.cos(b);out.push([x+fx*120,y+fy*120],[x+fy*120,y-fx*120]);if(m.modifier==='uturn')out.push([x-fy*120,y+fx*120])});return out}
 function pickRoute(rs,mode){rs.forEach(r=>{if(!r.inf)r.inf=routeInfo(r.g);if(r.lt==null)r.lt=lts(r.st);if(r.ut==null)r.ut=(r.st||[]).filter(t=>(t.maneuver||{}).modifier==='uturn').length});let ok=rs.filter(r=>r.inf.mw<80);if(!ok.length)return null;

@@ -7,4 +7,3 @@ const TABS=['explore','routes','daily','gear','rental'];
 let tab={places:'explore',day:'daily',trash:'daily',check:'rental',budget:'rental'}[store.get('tf3-tab','explore')]||store.get('tf3-tab','explore');
 if(!TABS.includes(tab))tab='explore';
 const inCat=p=>S.cat==='all'||(S.cat==='w10'?wkIn(p):S.cat==='day'?DAYSET.has(p.id):S.cat==='pkg'?(p.c==='pkg'||p.pk):p.c===S.cat);
-/* 少去的店家：走路超過 10 分鐘，而圈內已有同品牌門市的，預設收起；可以在地點卡片自己改 */

@@ -17,4 +17,3 @@ function routeInfo(g){let hot=0,mw=0,ped=0,tot=0,ban=0;const sl={},nl=[],bl=[];
 /* 少左轉：左轉與迴轉都算；每少一次，願意多花的秒數 */
 const LTK={foot:20,bike:45,moto:60},LTM=['left','sharp left','uturn'],LTT=['turn','end of road','continue','new name'];
 const lts=st=>(st||[]).reduce((a,s)=>{const m=s.maneuver||{};return a+(LTT.includes(m.type)&&LTM.includes(m.modifier)?1:0)},0);
-/* 左轉的替代走法：在左轉路口直走過去，或先右轉，請路網從那裡繞回來 */
