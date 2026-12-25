@@ -1,2 +1,4 @@
 tests/.out/
 node_modules/
+profiles/
+tools/.cache/
