@@ -3,5 +3,6 @@ exclude:
   - src
   - tests
   - tools
+  - profiles
   - build.mjs
   - README.md
